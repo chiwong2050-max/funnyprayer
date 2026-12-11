@@ -16,7 +16,10 @@ export function middleware(request: NextRequest) {
     NOINDEX_PATHS.includes(pathname) ||
     pathname === '/account' ||
     pathname.startsWith('/account/') ||
-    ((pathname === '/prayers' || pathname.startsWith('/category/')) && search.length > 1);
+    ((pathname === '/prayers' ||
+      pathname === '/videos' ||
+      pathname.startsWith('/category/')) &&
+      search.length > 1);
 
   if (isNoindex) {
     response.headers.set('X-Robots-Tag', 'noindex, follow');

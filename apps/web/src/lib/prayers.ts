@@ -91,14 +91,26 @@ export type DailyPrayer = {
   author_display: string | null;
   thanks_count: number;
   date: string;
+  youtube_video_id: string | null;
 };
 
 export async function getDailyPrayer(date: string): Promise<DailyPrayer | null> {
-  const rows = await sql`
-    SELECT p.id, p.slug, p.title, p.body, p.category, p.author_display, p.thanks_count, s.date::text AS date
-    FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
-    WHERE s.date = ${date} AND p.status = 'published'`;
-  return (rows[0] as DailyPrayer | undefined) ?? null;
+  try {
+    const rows = await sql`
+      SELECT p.id, p.slug, p.title, p.body, p.category, p.author_display, p.thanks_count, s.date::text AS date, p.youtube_video_id
+      FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
+      WHERE s.date = ${date} AND p.status = 'published'`;
+    return (rows[0] as DailyPrayer | undefined) ?? null;
+  } catch (error) {
+    // A dev database may not have the video column yet — fall back without it.
+    console.error('getDailyPrayer failed, retrying without the video column', error);
+    const rows = await sql`
+      SELECT p.id, p.slug, p.title, p.body, p.category, p.author_display, p.thanks_count, s.date::text AS date
+      FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
+      WHERE s.date = ${date} AND p.status = 'published'`;
+    const prayer = (rows[0] as DailyPrayer | undefined) ?? null;
+    return prayer ? { ...prayer, youtube_video_id: null } : null;
+  }
 }
 
 export type Prayer = {
@@ -110,13 +122,24 @@ export type Prayer = {
   author_display: string | null;
   thanks_count: number;
   created_at: string;
+  youtube_video_id: string | null;
 };
 
 export async function getPrayerBySlug(slug: string): Promise<Prayer | null> {
-  const rows = await sql`
-    SELECT id, slug, title, body, category, author_display, thanks_count, created_at
-    FROM prayers WHERE slug = ${slug} AND status = 'published'`;
-  return (rows[0] as Prayer | undefined) ?? null;
+  try {
+    const rows = await sql`
+      SELECT id, slug, title, body, category, author_display, thanks_count, created_at, youtube_video_id
+      FROM prayers WHERE slug = ${slug} AND status = 'published'`;
+    return (rows[0] as Prayer | undefined) ?? null;
+  } catch (error) {
+    // A dev database may not have the video column yet — fall back without it.
+    console.error('getPrayerBySlug failed, retrying without the video column', error);
+    const rows = await sql`
+      SELECT id, slug, title, body, category, author_display, thanks_count, created_at
+      FROM prayers WHERE slug = ${slug} AND status = 'published'`;
+    const prayer = (rows[0] as Prayer | undefined) ?? null;
+    return prayer ? { ...prayer, youtube_video_id: null } : null;
+  }
 }
 
 export async function getRelatedPrayers(category: string, excludeId: number, limit = 3) {

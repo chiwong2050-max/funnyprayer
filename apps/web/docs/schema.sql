@@ -544,3 +544,28 @@ SELECT pg_catalog.setval('prayers_id_seq', 60, true);
 --
 -- PostgreSQL database dump complete
 --
+
+--
+-- YouTube sync (added 11 Dec 2026)
+-- The server job /opt/funnyprayer-yt-sync keeps these in step with the channel.
+-- Everything is IF NOT EXISTS so this section is safe to re-run.
+--
+
+ALTER TABLE prayers ADD COLUMN IF NOT EXISTS youtube_video_id TEXT;
+ALTER TABLE prayers ADD COLUMN IF NOT EXISTS youtube_url TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_prayers_youtube_video_id
+  ON prayers(youtube_video_id) WHERE youtube_video_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS youtube_videos (
+  video_id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT,
+  youtube_url TEXT NOT NULL,
+  thumbnail_url TEXT,
+  published_at TIMESTAMPTZ NOT NULL,
+  prayer_id INTEGER REFERENCES prayers(id) ON DELETE SET NULL,
+  prayer_slug TEXT,
+  synced_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_youtube_videos_published_at ON youtube_videos(published_at DESC);
+

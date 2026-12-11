@@ -16,6 +16,7 @@ nothing here mocks faith or anyone's beliefs.
 - Browse prayers: ${urlFor('/prayers')}
 - Categories: ${urlFor('/categories')}
 - Daily archive: ${urlFor('/day-archive')}
+- Videos: ${urlFor('/videos')}
 - FAQ: ${urlFor('/faq')}
 - About: ${urlFor('/about')}
 

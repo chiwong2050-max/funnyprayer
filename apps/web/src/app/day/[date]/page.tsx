@@ -12,6 +12,7 @@ import { urlFor } from '@/lib/site';
 import { SmileSaveButtons } from '@/components/PrayerActions';
 import { SaveTodayButton } from '@/components/SaveTodayButton';
 import { RandomPrayerButton } from '@/components/RandomPrayerButton';
+import { VideoEmbed } from '@/components/VideoEmbed';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -95,6 +96,9 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
         </h1>
         <p className="text-lg leading-relaxed text-[#3A2E2A] whitespace-pre-line">{prayer.body}</p>
         {prayer.author_display && <p className="text-[#7A6A60]">— {prayer.author_display}</p>}
+        {prayer.youtube_video_id && (
+          <VideoEmbed videoId={prayer.youtube_video_id} title={prayer.title} />
+        )}
         <SmileSaveButtons
           prayerId={prayer.id}
           slug={prayer.slug}

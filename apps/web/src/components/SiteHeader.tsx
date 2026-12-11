@@ -10,6 +10,7 @@ import { HEADING_FONT } from '@/lib/theme';
 const LINKS = [
   { href: '/today', label: "Today's prayer" },
   { href: '/prayers', label: 'Browse prayers' },
+  { href: '/videos', label: 'Videos' },
   { href: '/categories', label: 'Categories' },
   { href: '/saved', label: 'Saved prayers' },
   { href: '/submit', label: 'Submit a prayer' },

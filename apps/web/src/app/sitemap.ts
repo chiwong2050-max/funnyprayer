@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { sql } from '@/app/api/utils/sql';
 import { todayInTz } from '@/lib/prayers';
 import { urlFor } from '@/lib/site';
+import { countVideos, getLatestVideos } from '@/lib/videos';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,12 +15,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     WHERE s.date <= ${today} AND p.status = 'published' ORDER BY s.date DESC LIMIT 365`;
   const categories = await sql`SELECT slug FROM categories ORDER BY sort`;
 
+  // Only list /videos once at least one video exists, to avoid a thin page.
+  const videoCount = await countVideos();
+  const latestVideo = videoCount >= 1 ? (await getLatestVideos(1))[0] : undefined;
+
   return [
     { url: urlFor('/'), priority: 1 },
     { url: urlFor('/today'), priority: 0.9 },
     { url: urlFor('/prayers'), priority: 0.9 },
     { url: urlFor('/categories'), priority: 0.7 },
     { url: urlFor('/day-archive'), priority: 0.7 },
+    ...(videoCount >= 1
+      ? [{ url: urlFor('/videos'), priority: 0.8, lastModified: latestVideo?.published_at }]
+      : []),
     { url: urlFor('/submit'), priority: 0.6 },
     { url: urlFor('/about'), priority: 0.4 },
     { url: urlFor('/faq'), priority: 0.4 },

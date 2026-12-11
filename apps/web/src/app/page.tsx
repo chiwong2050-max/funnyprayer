@@ -19,6 +19,19 @@ type DailyPrayer = {
 
 type Category = { slug: string; name: string; emoji: string; prayer_count: number };
 
+type Video = {
+  video_id: string;
+  title: string;
+  thumbnail_url: string | null;
+  published_at: string;
+  prayer_slug: string | null;
+};
+
+const CHANNEL_URL = 'https://www.youtube.com/@FunnyPrayerCom';
+
+const videoThumb = (video: Video): string =>
+  video.thumbnail_url || `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`;
+
 export default function HomePage() {
   const daily = useQuery<DailyPrayer>({
     queryKey: ['daily'],
@@ -41,6 +54,18 @@ export default function HomePage() {
   });
 
   const prayer = daily.data;
+
+  const videos = useQuery<Video[]>({
+    queryKey: ['latest-videos'],
+    queryFn: async () => {
+      const res = await fetch('/api/videos/latest');
+      if (!res.ok) throw new Error('Could not load videos');
+      const data = await res.json();
+      return data.videos;
+    },
+  });
+
+  const videoList = videos.data || [];
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-10">
@@ -106,6 +131,55 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      {/* Latest videos — only appears once at least one video is synced */}
+      {videoList.length > 0 && (
+        <section className="space-y-4">
+          <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+            Latest Funny Prayer Videos
+          </h2>
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {videoList.map((video: Video) => (
+              <Link
+                key={video.video_id}
+                href={video.prayer_slug ? `/prayer/${video.prayer_slug}` : '/videos'}
+                className="block w-[150px] shrink-0 space-y-1"
+              >
+                <span
+                  className="relative block w-full overflow-hidden rounded-2xl border-2 border-[#F0E4D3] hover:border-[#FFD54A] bg-black"
+                  style={{ aspectRatio: '9 / 16' }}
+                >
+                  <img
+                    src={videoThumb(video)}
+                    alt={video.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </span>
+                <span className="block text-sm font-semibold text-[#3A2E2A] line-clamp-2">
+                  {video.title}
+                </span>
+              </Link>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 items-center">
+            <Link
+              href="/videos"
+              className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+            >
+              See all videos
+            </Link>
+            <Link
+              href={CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border-2 border-[#4FA3D9] text-[#2C6E9B] font-bold px-4 py-2 text-sm hover:bg-[#EAF4FB]"
+            >
+              Subscribe on YouTube
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* Category chips */}
       <section className="space-y-4">

@@ -6,6 +6,8 @@ import { urlFor } from '@/lib/site';
 import { SmileSaveButtons } from '@/components/PrayerActions';
 import { ShareCardMaker } from '@/components/ShareCardMaker';
 import { SendToFriend } from '@/components/SendToFriend';
+import { VideoEmbed } from '@/components/VideoEmbed';
+import { embedUrlBare, isValidVideoId, thumbnailFallback } from '@/lib/videos';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +41,8 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
 
   const related = await getRelatedPrayers(prayer.category, prayer.id);
 
+  const videoId = isValidVideoId(prayer.youtube_video_id) ? prayer.youtube_video_id : null;
+
   // Article-style JSON-LD with real fields only
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -51,12 +55,30 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
     image: urlFor(`/api/og/${prayer.slug}`),
   };
 
+  const videoJsonLd = videoId
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: prayer.title,
+        description: firstLine(prayer.body),
+        thumbnailUrl: thumbnailFallback(videoId),
+        uploadDate: prayer.created_at,
+        embedUrl: embedUrlBare(videoId),
+      }
+    : null;
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {videoJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
+        />
+      )}
 
       <Link href="/prayers" className="inline-flex items-center gap-2 text-[#2C6E9B] font-semibold">
         <ArrowLeft className="w-4 h-4" /> All prayers
@@ -71,6 +93,7 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
         </h1>
         <p className="text-lg leading-relaxed text-[#3A2E2A] whitespace-pre-line">{prayer.body}</p>
         {prayer.author_display && <p className="text-[#7A6A60]">— {prayer.author_display}</p>}
+        {videoId && <VideoEmbed videoId={videoId} title={prayer.title} />}
         <SmileSaveButtons
           prayerId={prayer.id}
           slug={prayer.slug}
