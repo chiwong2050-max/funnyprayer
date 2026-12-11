@@ -1,0 +1,39 @@
+import Link from 'next/link';
+import { sql } from '@/app/api/utils/sql';
+import { todayInTz, prettyDate } from '@/lib/prayers';
+import { HEADING_FONT } from '@/lib/theme';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: 'Daily archive — FunnyPrayer',
+  description: "Every day's prayer, going back through the year.",
+};
+
+export default async function DayArchivePage() {
+  const today = todayInTz();
+  const rows = await sql`
+    SELECT s.date::text AS date, p.slug, p.title
+    FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
+    WHERE s.date <= ${today} AND p.status = 'published'
+    ORDER BY s.date DESC LIMIT 60`;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Daily archive</h1>
+      <p className="text-[#7A6A60]">The last 60 days of prayers. Each day has its own page.</p>
+      <div className="space-y-2">
+        {rows.map((row: { date: string; slug: string; title: string }) => (
+          <Link
+            key={row.date}
+            href={`/day/${row.date}`}
+            className="flex justify-between gap-4 rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 hover:border-[#FFD54A]"
+          >
+            <span className="font-semibold text-[#3A2E2A]">{prettyDate(row.date)}</span>
+            <span className="text-[#7A6A60] text-right">{row.title}</span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

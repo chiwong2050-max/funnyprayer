@@ -1,0 +1,132 @@
+import sql from '@/app/api/utils/sql';
+
+// Server-side data helpers for the daily prayer system and prayer pages.
+// All business logic that screens need on the server lives here.
+
+export const DAILY_TIMEZONE = process.env.DAILY_TIMEZONE || 'UTC';
+
+const MONTH_NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** Today's date (yyyy-mm-dd) in the app's timezone. */
+export function todayInTz(): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: DAILY_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+}
+
+/** Pure date math — no Date objects, so server and client always agree. */
+export function shiftDateString(date: string, days: number): string {
+  const parts = date.split('-').map(Number);
+  let y = parts[0];
+  let m = parts[1];
+  let d = parts[2];
+  const daysInMonth = (yy: number, mm: number) => {
+    const leap = yy % 4 === 0 && (yy % 100 !== 0 || yy % 400 === 0);
+    const lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    return lengths[mm - 1];
+  };
+  d += days;
+  while (d > daysInMonth(y, m)) {
+    d -= daysInMonth(y, m);
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  while (d < 1) {
+    m -= 1;
+    if (m < 1) {
+      m = 12;
+      y -= 1;
+    }
+    d += daysInMonth(y, m);
+  }
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+export function tomorrowInTz(): string {
+  return shiftDateString(todayInTz(), 1);
+}
+
+/** Future dates beyond tomorrow are not public. */
+export function isPubliclyVisible(date: string): boolean {
+  return date <= tomorrowInTz();
+}
+
+/** "9 December 2026" from "2026-12-09". */
+export function prettyDate(date: string): string {
+  const parts = date.split('-').map(Number);
+  return `${parts[2]} ${MONTH_NAMES[parts[1] - 1]} ${parts[0]}`;
+}
+
+/** The first line of a prayer, for descriptions and previews. */
+export function firstLine(text: string): string {
+  const line = (text || '').split('\n')[0].trim();
+  return line.length > 160 ? `${line.slice(0, 157)}...` : line;
+}
+
+export type DailyPrayer = {
+  id: number;
+  slug: string;
+  title: string;
+  body: string;
+  category: string;
+  author_display: string | null;
+  thanks_count: number;
+  date: string;
+};
+
+export async function getDailyPrayer(date: string): Promise<DailyPrayer | null> {
+  const rows = await sql`
+    SELECT p.id, p.slug, p.title, p.body, p.category, p.author_display, p.thanks_count, s.date::text AS date
+    FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
+    WHERE s.date = ${date} AND p.status = 'published'`;
+  return rows[0] ?? null;
+}
+
+export type Prayer = {
+  id: number;
+  slug: string;
+  title: string;
+  body: string;
+  category: string;
+  author_display: string | null;
+  thanks_count: number;
+  created_at: string;
+};
+
+export async function getPrayerBySlug(slug: string): Promise<Prayer | null> {
+  const rows = await sql`
+    SELECT id, slug, title, body, category, author_display, thanks_count, created_at
+    FROM prayers WHERE slug = ${slug} AND status = 'published'`;
+  return rows[0] ?? null;
+}
+
+export async function getRelatedPrayers(category: string, excludeId: number, limit = 3) {
+  return sql`
+    SELECT slug, title FROM prayers
+    WHERE status = 'published' AND category = ${category} AND id != ${excludeId}
+    ORDER BY thanks_count DESC, created_at DESC LIMIT ${limit}`;
+}
+
+export async function getCategoryBySlug(slug: string) {
+  const rows = await sql`SELECT slug, name, emoji FROM categories WHERE slug = ${slug}`;
+  return rows[0] ?? null;
+}

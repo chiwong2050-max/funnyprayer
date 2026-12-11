@@ -1,0 +1,78 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import {
+  getDailyPrayer,
+  todayInTz,
+  shiftDateString,
+  prettyDate,
+  isPubliclyVisible,
+} from '@/lib/prayers';
+import { SmileSaveButtons } from '@/components/PrayerActions';
+import { SaveTodayButton } from '@/components/SaveTodayButton';
+import { RandomPrayerButton } from '@/components/RandomPrayerButton';
+import { HEADING_FONT } from '@/lib/theme';
+
+export const dynamic = 'force-dynamic';
+
+export const metadata = {
+  title: "Today's prayer — FunnyPrayer",
+  description: "A little prayer, a little smile. Today's short, funny, kind prayer.",
+};
+
+export default async function TodayPage() {
+  const today = todayInTz();
+  const prayer = await getDailyPrayer(today);
+  if (!prayer) notFound();
+
+  const prev = shiftDateString(today, -1);
+  const next = shiftDateString(today, 1);
+  const nextVisible = isPubliclyVisible(next);
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <div className="flex justify-between gap-4">
+        <Link
+          href={`/day/${prev}`}
+          className="inline-flex items-center gap-2 text-[#2C6E9B] font-semibold"
+        >
+          <ArrowLeft className="w-4 h-4" /> Previous day
+        </Link>
+        {nextVisible && (
+          <Link
+            href={`/day/${next}`}
+            className="inline-flex items-center gap-2 text-[#2C6E9B] font-semibold"
+          >
+            Next day <ArrowRight className="w-4 h-4" />
+          </Link>
+        )}
+      </div>
+
+      <p className="text-[#7A6A60] font-semibold">{prettyDate(today)}</p>
+
+      <article className="rounded-3xl bg-white border-2 border-[#FFD54A] p-6 md:p-10 space-y-6">
+        <h1 className={`${HEADING_FONT} text-4xl md:text-5xl font-bold text-[#3A2E2A]`}>
+          {prayer.title}
+        </h1>
+        <p className="text-lg leading-relaxed text-[#3A2E2A] whitespace-pre-line">{prayer.body}</p>
+        {prayer.author_display && <p className="text-[#7A6A60]">— {prayer.author_display}</p>}
+        <SmileSaveButtons
+          prayerId={prayer.id}
+          slug={prayer.slug}
+          thanksCount={prayer.thanks_count}
+        />
+        <SaveTodayButton prayerId={prayer.id} />
+      </article>
+
+      <div className="flex flex-wrap gap-3 items-center">
+        <RandomPrayerButton />
+        <Link
+          href="/day-archive"
+          className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+        >
+          Browse the daily archive
+        </Link>
+      </div>
+    </div>
+  );
+}

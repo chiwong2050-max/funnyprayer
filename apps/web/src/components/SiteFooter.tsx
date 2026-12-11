@@ -1,0 +1,123 @@
+'use client';
+
+import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+
+/** Footer with the "Report a problem / Suggest an idea" form, on every page. */
+export function SiteFooter() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [type, setType] = useState<'problem' | 'idea'>('problem');
+  const [message, setMessage] = useState('');
+  const [email, setEmail] = useState('');
+  const [website, setWebsite] = useState(''); // honeypot — humans leave this empty
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async () => {
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, message, email, page: pathname, website }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not send your message');
+      }
+      setSent(true);
+      setMessage('');
+      setEmail('');
+    } catch (err) {
+      console.error(err);
+      setError(
+        err instanceof Error ? err.message : 'Could not send your message. Please try again.'
+      );
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <footer className="mt-12 border-t-2 border-[#F0E4D3] bg-[#FFF6DC]">
+      <div className="max-w-5xl mx-auto px-4 py-8 space-y-4">
+        {!open ? (
+          <button
+            onClick={() => setOpen(true)}
+            className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+          >
+            Report a problem / Suggest an idea
+          </button>
+        ) : sent ? (
+          <div className="rounded-2xl bg-white border-2 border-[#FFD54A] p-4">
+            <p className="font-bold text-[#3A2E2A]">Thank you — your message is with the team.</p>
+            <p className="text-[#7A6A60] text-sm mt-1">
+              We read every note. You can close this box now.
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 space-y-3">
+            <div className="flex gap-2">
+              <Button
+                variant={type === 'problem' ? 'default' : 'outline'}
+                onClick={() => setType('problem')}
+                className={`rounded-full ${type === 'problem' ? 'bg-[#F4795B] hover:bg-[#D95A3C] text-white' : 'border-2 border-[#F0E4D3] text-[#7A6A60]'}`}
+              >
+                Report a problem
+              </Button>
+              <Button
+                variant={type === 'idea' ? 'default' : 'outline'}
+                onClick={() => setType('idea')}
+                className={`rounded-full ${type === 'idea' ? 'bg-[#F4795B] hover:bg-[#D95A3C] text-white' : 'border-2 border-[#F0E4D3] text-[#7A6A60]'}`}
+              >
+                Suggest an idea
+              </Button>
+            </div>
+            <Textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder={
+                type === 'problem' ? 'What went wrong?' : 'What would make FunnyPrayer better?'
+              }
+              rows={3}
+            />
+            <Input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Your email (optional, so we can reply)"
+              type="email"
+            />
+            {/* Honeypot: hidden from people, bots fill it in */}
+            <input
+              type="text"
+              name="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              className="hidden"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
+            {error && <p className="text-sm text-red-600 font-semibold">{error}</p>}
+            <Button
+              onClick={send}
+              disabled={sending || !message.trim()}
+              className="rounded-full bg-[#4FA3D9] hover:bg-[#2C6E9B] text-white font-bold"
+            >
+              {sending ? 'Sending...' : 'Send'}
+            </Button>
+          </div>
+        )}
+        <p className="text-sm text-[#7A6A60]">
+          FunnyPrayer — a little prayer, a little smile. Made with kindness, for everyone.
+        </p>
+      </div>
+    </footer>
+  );
+}

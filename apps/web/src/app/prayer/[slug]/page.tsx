@@ -1,0 +1,106 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { getPrayerBySlug, getRelatedPrayers, firstLine } from '@/lib/prayers';
+import { urlFor } from '@/lib/site';
+import { SmileSaveButtons } from '@/components/PrayerActions';
+import { ShareCardMaker } from '@/components/ShareCardMaker';
+import { SendToFriend } from '@/components/SendToFriend';
+import { HEADING_FONT } from '@/lib/theme';
+
+export const dynamic = 'force-dynamic';
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const prayer = await getPrayerBySlug(slug);
+  if (!prayer) {
+    return { title: 'Prayer — FunnyPrayer' };
+  }
+  return {
+    title: `${prayer.title} — FunnyPrayer`,
+    description: firstLine(prayer.body),
+    alternates: { canonical: urlFor(`/prayer/${prayer.slug}`) },
+    openGraph: {
+      title: prayer.title,
+      description: firstLine(prayer.body),
+      type: 'article',
+      url: urlFor(`/prayer/${prayer.slug}`),
+      images: [
+        { url: urlFor(`/api/og/${prayer.slug}`), width: 1200, height: 630, alt: prayer.title },
+      ],
+    },
+  };
+}
+
+export default async function PrayerPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const prayer = await getPrayerBySlug(slug);
+  if (!prayer) notFound();
+
+  const related = await getRelatedPrayers(prayer.category, prayer.id);
+
+  // Article-style JSON-LD with real fields only
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: prayer.title,
+    articleBody: prayer.body,
+    datePublished: prayer.created_at,
+    author: { '@type': 'Organization', name: 'FunnyPrayer' },
+    publisher: { '@type': 'Organization', name: 'FunnyPrayer' },
+    image: urlFor(`/api/og/${prayer.slug}`),
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      <Link href="/prayers" className="inline-flex items-center gap-2 text-[#2C6E9B] font-semibold">
+        <ArrowLeft className="w-4 h-4" /> All prayers
+      </Link>
+
+      <article className="rounded-3xl bg-white border-2 border-[#FFD54A] p-6 md:p-10 space-y-6">
+        <span className="inline-block rounded-full bg-[#EAF4FB] text-[#2C6E9B] text-sm font-bold px-3 py-1">
+          {prayer.category}
+        </span>
+        <h1 className={`${HEADING_FONT} text-4xl md:text-5xl font-bold text-[#3A2E2A]`}>
+          {prayer.title}
+        </h1>
+        <p className="text-lg leading-relaxed text-[#3A2E2A] whitespace-pre-line">{prayer.body}</p>
+        {prayer.author_display && <p className="text-[#7A6A60]">— {prayer.author_display}</p>}
+        <SmileSaveButtons
+          prayerId={prayer.id}
+          slug={prayer.slug}
+          thanksCount={prayer.thanks_count}
+        />
+        <SendToFriend title={prayer.title} body={prayer.body} slug={prayer.slug} />
+        <ShareCardMaker
+          title={prayer.title}
+          body={prayer.body}
+          category={prayer.category}
+          author={prayer.author_display}
+        />
+      </article>
+
+      {related.length > 0 && (
+        <section className="space-y-3">
+          <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>More like this</h2>
+          <div className="grid gap-3 md:grid-cols-3">
+            {related.map((rel: { slug: string; title: string }) => (
+              <Link
+                key={rel.slug}
+                href={`/prayer/${rel.slug}`}
+                className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 font-semibold text-[#3A2E2A] hover:border-[#FFD54A]"
+              >
+                {rel.title}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
