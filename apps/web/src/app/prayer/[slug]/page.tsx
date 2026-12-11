@@ -89,7 +89,7 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
         <section className="space-y-3">
           <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>More like this</h2>
           <div className="grid gap-3 md:grid-cols-3">
-            {related.map((rel: { slug: string; title: string }) => (
+            {related.map((rel: any) => (
               <Link
                 key={rel.slug}
                 href={`/prayer/${rel.slug}`}

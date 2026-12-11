@@ -26,16 +26,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: urlFor('/terms'), priority: 0.3 },
     { url: urlFor('/privacy'), priority: 0.3 },
     { url: urlFor('/contact'), priority: 0.4 },
-    ...categories.map((category: { slug: string }) => ({
+    ...categories.map((category: any) => ({
       url: urlFor(`/category/${category.slug}`),
       priority: 0.6,
     })),
-    ...prayers.map((p: { slug: string; created_at: string }) => ({
+    ...prayers.map((p: any) => ({
       url: urlFor(`/prayer/${p.slug}`),
       lastModified: p.created_at,
       priority: 0.8,
     })),
-    ...days.map((d: { date: string }) => ({
+    ...days.map((d: any) => ({
       url: urlFor(`/day/${d.date}`),
       priority: 0.6,
     })),

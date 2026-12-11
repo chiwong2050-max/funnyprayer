@@ -24,7 +24,7 @@ export async function GET() {
 
   const items = rows
     .map(
-      (row: { date: string; slug: string; title: string; body: string }) => `
+      (row: any) => `
     <item>
       <title>${escapeXml(row.title)}</title>
       <link>${urlFor(`/day/${row.date}`)}</link>

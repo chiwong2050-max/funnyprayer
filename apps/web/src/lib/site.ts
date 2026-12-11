@@ -6,10 +6,8 @@
 const DEFAULT_SITE_URL = 'https://funnyprayer.app';
 
 /** Resolves the site address from env values, without a trailing slash. */
-export const resolveSiteUrl = (env: {
-  APP_URL?: string | undefined;
-  SITE_URL?: string | undefined;
-}): string => (env.APP_URL || env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
+export const resolveSiteUrl = (env: Record<string, string | undefined>): string =>
+  (env.APP_URL || env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '');
 
 export const SITE_URL = resolveSiteUrl(process.env);
 

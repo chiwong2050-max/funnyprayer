@@ -43,7 +43,14 @@ daily schedule):
 psql "$DATABASE_URL" -f apps/web/docs/schema.sql
 ```
 
-Run this once, on an empty database. The app never creates or migrates tables at
+Then create the better-auth tables (user, session, account, verification), which
+sign-in and the admin area need. This also needs `DATABASE_URL`:
+
+```bash
+cd apps/web && node scripts/migrate-auth.mjs
+```
+
+Run both once, on an empty database. The app never creates or migrates tables at
 startup.
 
 ## Environment variables

@@ -98,7 +98,7 @@ export async function getDailyPrayer(date: string): Promise<DailyPrayer | null> 
     SELECT p.id, p.slug, p.title, p.body, p.category, p.author_display, p.thanks_count, s.date::text AS date
     FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
     WHERE s.date = ${date} AND p.status = 'published'`;
-  return rows[0] ?? null;
+  return (rows[0] as DailyPrayer | undefined) ?? null;
 }
 
 export type Prayer = {
@@ -116,7 +116,7 @@ export async function getPrayerBySlug(slug: string): Promise<Prayer | null> {
   const rows = await sql`
     SELECT id, slug, title, body, category, author_display, thanks_count, created_at
     FROM prayers WHERE slug = ${slug} AND status = 'published'`;
-  return rows[0] ?? null;
+  return (rows[0] as Prayer | undefined) ?? null;
 }
 
 export async function getRelatedPrayers(category: string, excludeId: number, limit = 3) {

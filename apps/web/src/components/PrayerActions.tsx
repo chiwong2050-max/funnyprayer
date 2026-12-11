@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Heart, Share2, Bookmark, BookmarkCheck, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { COLORS } from '@/lib/theme';
+import { useSavedPrayers } from '@/utils/useSavedPrayers';
 
 type ShareCardProps = {
   title: string;
