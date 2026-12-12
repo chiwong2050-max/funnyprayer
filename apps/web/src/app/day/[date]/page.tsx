@@ -13,6 +13,8 @@ import { SmileSaveButtons } from '@/components/PrayerActions';
 import { SaveTodayButton } from '@/components/SaveTodayButton';
 import { RandomPrayerButton } from '@/components/RandomPrayerButton';
 import { VideoEmbed } from '@/components/VideoEmbed';
+import { PieSideImage } from '@/components/PieSideImage';
+import { pieImageFor } from '@/lib/pie';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +54,8 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
   const prev = shiftDateString(date, -1);
   const next = shiftDateString(date, 1);
   const nextVisible = isPubliclyVisible(next);
+
+  const sideImage = await pieImageFor(`/day/${date}`, prayer.title);
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -94,6 +98,7 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
         <h1 className={`${HEADING_FONT} text-4xl md:text-5xl font-bold text-[#3A2E2A]`}>
           {prayer.title}
         </h1>
+        {sideImage && <PieSideImage src={sideImage.src} alt={sideImage.alt} />}
         <p className="text-lg leading-relaxed text-[#3A2E2A] whitespace-pre-line">{prayer.body}</p>
         {prayer.author_display && <p className="text-[#7A6A60]">— {prayer.author_display}</p>}
         {prayer.youtube_video_id && (

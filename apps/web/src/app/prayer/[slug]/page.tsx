@@ -7,7 +7,9 @@ import { SmileSaveButtons } from '@/components/PrayerActions';
 import { ShareCardMaker } from '@/components/ShareCardMaker';
 import { SendToFriend } from '@/components/SendToFriend';
 import { VideoEmbed } from '@/components/VideoEmbed';
+import { PieSideImage } from '@/components/PieSideImage';
 import { embedUrlBare, isValidVideoId, thumbnailFallback } from '@/lib/videos';
+import { pieImageFor } from '@/lib/pie';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +44,7 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
   const related = await getRelatedPrayers(prayer.category, prayer.id);
 
   const videoId = isValidVideoId(prayer.youtube_video_id) ? prayer.youtube_video_id : null;
+  const sideImage = await pieImageFor(`/prayer/${prayer.slug}`, prayer.title);
 
   // Article-style JSON-LD with real fields only
   const jsonLd = {
@@ -91,6 +94,7 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
         <h1 className={`${HEADING_FONT} text-4xl md:text-5xl font-bold text-[#3A2E2A]`}>
           {prayer.title}
         </h1>
+        {sideImage && <PieSideImage src={sideImage.src} alt={sideImage.alt} />}
         <p className="text-lg leading-relaxed text-[#3A2E2A] whitespace-pre-line">{prayer.body}</p>
         {prayer.author_display && <p className="text-[#7A6A60]">— {prayer.author_display}</p>}
         {videoId && <VideoEmbed videoId={videoId} title={prayer.title} />}
