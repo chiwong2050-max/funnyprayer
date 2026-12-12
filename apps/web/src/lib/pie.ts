@@ -70,8 +70,12 @@ export async function pieImageFor(pathname: string, title: string): Promise<PieI
   const manifest = await getPieManifest();
   const entry = manifest?.[slug];
   if (!entry) return null;
+  // The manifest stores "side" as a bare file name. Use it only when it is
+  // already an absolute path; otherwise build the /_pie/ URL from the slug.
+  const declared = entry.side;
+  const isAbsolute = typeof declared === 'string' && /^(\/|https?:)/.test(declared);
   return {
-    src: entry.side || `/_pie/${slug}-side.webp`,
+    src: isAbsolute ? declared : `/_pie/${slug}-side.webp`,
     alt: entry.alt || `${title} - illustrated header image`,
   };
 }
