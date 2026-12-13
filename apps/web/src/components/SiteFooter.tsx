@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -114,6 +115,23 @@ export function SiteFooter() {
             </Button>
           </div>
         )}
+        <nav
+          aria-label="Site information"
+          className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-[#2C6E9B]"
+        >
+          <Link href="/about" className="hover:underline underline-offset-4">
+            About
+          </Link>
+          <Link href="/contact" className="hover:underline underline-offset-4">
+            Contact
+          </Link>
+          <Link href="/privacy" className="hover:underline underline-offset-4">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:underline underline-offset-4">
+            Terms
+          </Link>
+        </nav>
         <p className="text-sm text-[#7A6A60]">
           FunnyPrayer — a little prayer, a little smile. Made with kindness, for everyone.
         </p>

@@ -32,6 +32,33 @@ const CHANNEL_URL = 'https://www.youtube.com/@FunnyPrayerCom';
 const videoThumb = (video: Video): string =>
   video.thumbnail_url || `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`;
 
+const HOME_FAQS = [
+  {
+    q: 'Is FunnyPrayer free to use?',
+    a: 'Yes. FunnyPrayer is free to read, search, save and share. There is no cost and no account needed.',
+  },
+  {
+    q: 'Is this a real prayer app or a joke?',
+    a: "Both, in the best way. The prayers are genuine, short and honest, but written with warm, everyday humour. We never mock God, faith or anyone's beliefs.",
+  },
+  {
+    q: 'Do I need an account?',
+    a: 'No. You can read, search, smile and save prayers without signing in. Saved prayers are remembered on your device.',
+  },
+  {
+    q: 'Can I send in my own prayer?',
+    a: 'Yes — use the Submit a prayer page. A real person reviews every submission before it appears, to keep things kind and funny.',
+  },
+  {
+    q: 'How is the daily prayer chosen?',
+    a: 'Our small team schedules prayers in advance, one for each day of the year, so there is always something new to read.',
+  },
+  {
+    q: 'Where can I read about privacy and cookies?',
+    a: 'Our Privacy Policy explains in plain English what is stored on your device, what our server sees, and how cookies and any advertising are handled.',
+  },
+];
+
 export default function HomePage() {
   const daily = useQuery<DailyPrayer>({
     queryKey: ['daily'],
@@ -199,6 +226,93 @@ export default function HomePage() {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Editorial content — plain text that is part of the HTML the server sends,
+          so readers and crawlers that do not run JavaScript still see it. */}
+      <section className="space-y-6 text-[#3A2E2A] leading-relaxed">
+        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+          What is FunnyPrayer?
+        </h2>
+        <p>
+          FunnyPrayer is a small, free collection of short prayers written with warmth and gentle
+          humour — a little prayer, a little smile. Each prayer takes an ordinary moment and turns
+          it into something you can smile about and pray about: patience with the wifi, gratitude
+          for a good coffee, courage for a difficult Monday, or a kind thought for a friend who is
+          having a hard week. The prayers are short enough to read in a minute or two, and they are
+          written to be family-friendly and respectful of God, of faith, and of everyone&apos;s
+          beliefs. There is no account to create and nothing to pay — just a new prayer and a small
+          smile, every day.
+        </p>
+
+        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+          How to use FunnyPrayer
+        </h2>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>
+            <strong>Start with today&apos;s prayer.</strong> The Today&apos;s prayer page shows one
+            short prayer chosen for the day, and the archive lets you look back over past days.
+          </li>
+          <li>
+            <strong>Browse by mood.</strong> Use the categories to find a prayer for how you feel
+            right now — grateful, tired, hopeful, or in need of a little patience.
+          </li>
+          <li>
+            <strong>Search for a moment.</strong> If something specific is on your mind, search the
+            prayers for a word or a feeling and see what comes up.
+          </li>
+          <li>
+            <strong>Save the ones you like.</strong> Tap Save on any prayer and it is remembered on
+            your device, so you can find it again under Saved prayers — even without an account.
+          </li>
+          <li>
+            <strong>Tap &quot;Made me smile&quot;.</strong> It is a small thank-you. The number
+            beside it is the real count of taps from visitors; nothing is invented.
+          </li>
+        </ul>
+
+        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+          How to share a prayer
+        </h2>
+        <p>
+          Every prayer can be passed on. Use &quot;Send to a friend&quot; to open your
+          phone&apos;s own share sheet, or copy the link and paste it wherever you like. You can
+          also make a prayer card — a simple image with the prayer on it — to send to someone as a
+          small encouragement. Sharing takes a few seconds and works on phones, tablets and
+          computers.
+        </p>
+
+        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+          Family-friendly and respectful, always
+        </h2>
+        <p>
+          FunnyPrayer is written to be read by anyone, of any age, anywhere in the world. Nothing
+          here mocks God, faith or anyone&apos;s beliefs, and we do not use crude or unkind humour.
+          If you send in your own prayer, a real person reads it before it appears, and anything
+          rude or hurtful is left out.
+        </p>
+
+        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+          A note on encouragement
+        </h2>
+        <p>
+          FunnyPrayer is here to encourage, to lighten a moment and to remind you that you are not
+          alone. It is not a replacement for your faith leader, for counselling, or for professional
+          or medical help. If you are going through something hard, please also reach out to someone
+          you trust or to a qualified professional.
+        </p>
+
+        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+          Frequently asked questions
+        </h2>
+        <div className="space-y-4">
+          {HOME_FAQS.map((faq) => (
+            <div key={faq.q} className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-5">
+              <h3 className="font-bold text-[#3A2E2A]">{faq.q}</h3>
+              <p className="text-[#5A4A42] mt-2">{faq.a}</p>
+            </div>
+          ))}
+        </div>
       </section>
     </div>
   );
