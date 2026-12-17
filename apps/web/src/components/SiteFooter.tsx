@@ -132,6 +132,40 @@ export function SiteFooter() {
             Terms
           </Link>
         </nav>
+        {/* A quiet courtesy cross-link line, not an ad. */}
+        <nav
+          aria-label="Related free apps"
+          className="print:hidden flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-[#7A6A60]"
+        >
+          <span className="font-semibold">Related free apps:</span>
+          <span>
+            <a
+              href="https://ourfaith.app/"
+              className="font-semibold hover:underline underline-offset-4"
+            >
+              Our Faith
+            </a>{' '}
+            — community to pray, worship and find church
+          </span>
+          <span>
+            <a
+              href="https://pocketfaith.app/"
+              className="font-semibold hover:underline underline-offset-4"
+            >
+              PocketFaith
+            </a>{' '}
+            — free Christian worship songs by mood
+          </span>
+          <span>
+            <a
+              href="https://radios.place/"
+              className="font-semibold hover:underline underline-offset-4"
+            >
+              Radios.place
+            </a>{' '}
+            — free nonstop radio stations
+          </span>
+        </nav>
         <p className="text-sm text-[#7A6A60]">
           FunnyPrayer — a little prayer, a little smile. Made with kindness, for everyone.
         </p>
