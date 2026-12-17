@@ -12,6 +12,7 @@ import { SmileSaveButtons } from '@/components/PrayerActions';
 import { SaveTodayButton } from '@/components/SaveTodayButton';
 import { RandomPrayerButton } from '@/components/RandomPrayerButton';
 import { VideoEmbed } from '@/components/VideoEmbed';
+import { urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: "Today's prayer — FunnyPrayer",
   description: "A little prayer, a little smile. Today's short, funny, kind prayer.",
+  alternates: { canonical: urlFor('/today') },
 };
 
 export default async function TodayPage() {

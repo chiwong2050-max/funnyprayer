@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { sql } from '@/app/api/utils/sql';
 import { todayInTz, prettyDate } from '@/lib/prayers';
+import { urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   title: 'Daily archive — FunnyPrayer',
   description: "Every day's prayer, going back through the year.",
+  alternates: { canonical: urlFor('/day-archive') },
 };
 
 export default async function DayArchivePage() {

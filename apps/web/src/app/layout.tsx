@@ -4,13 +4,14 @@ import './global.css';
 import { Providers } from './providers';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
-import { SITE_URL } from '@/lib/site';
+import { SITE_URL, urlFor } from '@/lib/site';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'FunnyPrayer — A little prayer, a little smile',
   description:
     'Short, funny, kind prayers to share. A warm, family-friendly prayer app for people who enjoy a smile and a moment of prayer.',
+  alternates: { canonical: urlFor('/') },
   icons: {
     icon: '/favicon.png',
   },

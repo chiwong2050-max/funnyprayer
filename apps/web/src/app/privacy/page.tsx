@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const metadata = {
   title: 'Privacy — FunnyPrayer',
   description:
     'How FunnyPrayer handles your data, in plain English: what is stored on your device, what our server sees, cookies, advertising, and how to opt out.',
+  alternates: { canonical: urlFor('/privacy') },
 };
 
 export default function PrivacyPage() {
