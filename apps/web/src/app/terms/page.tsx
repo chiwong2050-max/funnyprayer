@@ -1,12 +1,12 @@
-import { urlFor } from '@/lib/site';
+import { pageMetadata, urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Terms — FunnyPrayer',
   description:
     'The simple terms for using FunnyPrayer, covering submissions, the kindness rule, and warranties.',
-  alternates: { canonical: urlFor('/terms') },
-};
+  url: urlFor('/terms'),
+});
 
 export default function TermsPage() {
   return (

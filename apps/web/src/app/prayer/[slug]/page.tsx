@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description: firstLine(prayer.body),
       type: 'article',
       url: urlFor(`/prayer/${prayer.slug}`),
+      siteName: 'FunnyPrayer',
       images: [
         { url: urlFor(`/api/og/${prayer.slug}`), width: 1200, height: 630, alt: prayer.title },
       ],

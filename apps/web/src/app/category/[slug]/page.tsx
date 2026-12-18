@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCategoryBySlug } from '@/lib/prayers';
 import { PrayerSearchAndList } from '@/app/prayers/page';
-import { urlFor } from '@/lib/site';
+import { urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -13,11 +13,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!category) {
     return { title: 'Category — FunnyPrayer' };
   }
-  return {
+  return pageMetadata({
     title: `${category.name} prayers — FunnyPrayer`,
     description: `Short, funny, kind ${category.name.toLowerCase()} prayers.`,
-    alternates: { canonical: urlFor(`/category/${category.slug}`) },
-  };
+    url: urlFor(`/category/${category.slug}`),
+  });
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {

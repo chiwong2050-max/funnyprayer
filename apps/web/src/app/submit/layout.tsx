@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { urlFor } from '@/lib/site';
+import { pageMetadata, urlFor } from '@/lib/site';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Submit a prayer — FunnyPrayer',
   description:
     'Send your own short, funny, kind prayer. A real person reviews every submission before it appears.',
-  alternates: { canonical: urlFor('/submit') },
-};
+  url: urlFor('/submit'),
+});
 
 export default function SubmitLayout({ children }: { children: ReactNode }) {
   return children;

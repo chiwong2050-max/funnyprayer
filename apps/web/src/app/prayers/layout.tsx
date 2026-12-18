@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { urlFor } from '@/lib/site';
+import { pageMetadata, urlFor } from '@/lib/site';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Browse prayers — FunnyPrayer',
   description:
     'Browse short, funny, kind prayers. Search, sort and filter by mood, with a clear Search button.',
-  alternates: { canonical: urlFor('/prayers') },
-};
+  url: urlFor('/prayers'),
+});
 
 export default function PrayersLayout({ children }: { children: ReactNode }) {
   return children;

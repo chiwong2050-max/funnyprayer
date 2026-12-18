@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { urlFor } from '@/lib/site';
+import { pageMetadata, urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Privacy — FunnyPrayer',
   description:
     'How FunnyPrayer handles your data, in plain English: what is stored on your device, what our server sees, cookies, advertising, and how to opt out.',
-  alternates: { canonical: urlFor('/privacy') },
-};
+  url: urlFor('/privacy'),
+});
 
 export default function PrivacyPage() {
   return (

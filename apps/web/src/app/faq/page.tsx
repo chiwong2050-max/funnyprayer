@@ -1,4 +1,4 @@
-import { urlFor } from '@/lib/site';
+import { pageMetadata, urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 const FAQS = [
@@ -32,12 +32,12 @@ const FAQS = [
   },
 ];
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'FAQ — FunnyPrayer',
   description:
     'Answers to common questions about FunnyPrayer: accounts, saving prayers, submitting your own, and how the daily prayer is chosen.',
-  alternates: { canonical: urlFor('/faq') },
-};
+  url: urlFor('/faq'),
+});
 
 export default function FaqPage() {
   const faqJsonLd = {

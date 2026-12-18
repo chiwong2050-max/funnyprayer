@@ -1,16 +1,16 @@
 import Link from 'next/link';
 import { sql } from '@/app/api/utils/sql';
-import { urlFor } from '@/lib/site';
+import { urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Categories — FunnyPrayer',
   description:
     'Browse prayers by mood: morning laughs, patience, gratitude, family, friends and more.',
-  alternates: { canonical: urlFor('/categories') },
-};
+  url: urlFor('/categories'),
+});
 
 export default async function CategoriesPage() {
   const rows = await sql`

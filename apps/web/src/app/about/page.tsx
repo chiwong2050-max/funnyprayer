@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { urlFor } from '@/lib/site';
+import { pageMetadata, urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'About — FunnyPrayer',
   description:
     'What FunnyPrayer is: short, funny, kind prayers for everyday life, made for everyone, everywhere, and free to read.',
-  alternates: { canonical: urlFor('/about') },
-};
+  url: urlFor('/about'),
+});
 
 export default function AboutPage() {
   return (
