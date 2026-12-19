@@ -1,33 +1,20 @@
-'use client';
-
-import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { Sun, ArrowRight, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SmileSaveButtons, PrayerShareCard } from '@/components/PrayerActions';
+import {
+  getCategories,
+  getDailyPrayer,
+  getLatestPrayers,
+  todayInTz,
+  type DailyPrayer,
+} from '@/lib/prayers';
+import { CHANNEL_URL, getLatestVideos, type Video } from '@/lib/videos';
+import { SITE_URL } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
-type DailyPrayer = {
-  id: number;
-  slug: string;
-  title: string;
-  body: string;
-  category: string;
-  author_display: string | null;
-  thanks_count: number;
-};
-
-type Category = { slug: string; name: string; emoji: string; prayer_count: number };
-
-type Video = {
-  video_id: string;
-  title: string;
-  thumbnail_url: string | null;
-  published_at: string;
-  prayer_slug: string | null;
-};
-
-const CHANNEL_URL = 'https://www.youtube.com/@FunnyPrayerCom';
+// The homepage reads the database on every request, so a build never needs one.
+export const dynamic = 'force-dynamic';
 
 const videoThumb = (video: Video): string =>
   video.thumbnail_url || `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`;
@@ -59,43 +46,40 @@ const HOME_FAQS = [
   },
 ];
 
-export default function HomePage() {
-  const daily = useQuery<DailyPrayer>({
-    queryKey: ['daily'],
-    queryFn: async () => {
-      const res = await fetch('/api/daily');
-      if (!res.ok) throw new Error("Could not load today's prayer");
-      const data = await res.json();
-      return data.prayer;
-    },
+export default async function HomePage() {
+  const prayer: DailyPrayer | null = await getDailyPrayer(todayInTz()).catch((error) => {
+    console.error('Homepage daily prayer failed', error);
+    return null;
   });
+  const [categories, latestPrayers, videoList] = await Promise.all([
+    getCategories(),
+    getLatestPrayers(4),
+    getLatestVideos(8),
+  ]);
 
-  const categories = useQuery<Category[]>({
-    queryKey: ['categories'],
-    queryFn: async () => {
-      const res = await fetch('/api/categories');
-      if (!res.ok) throw new Error('Could not load categories');
-      const data = await res.json();
-      return data.categories;
+  // The site address comes from APP_URL/SITE_URL (funnyprayer.com in production).
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'FunnyPrayer',
+      url: SITE_URL,
     },
-  });
-
-  const prayer = daily.data;
-
-  const videos = useQuery<Video[]>({
-    queryKey: ['latest-videos'],
-    queryFn: async () => {
-      const res = await fetch('/api/videos/latest');
-      if (!res.ok) throw new Error('Could not load videos');
-      const data = await res.json();
-      return data.videos;
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'FunnyPrayer',
+      url: SITE_URL,
     },
-  });
-
-  const videoList = videos.data || [];
+  ];
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-10">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
       {/* Headline */}
       <section className="text-center space-y-3 pt-4">
         <div className="flex justify-center">
@@ -117,11 +101,7 @@ export default function HomePage() {
 
       {/* Today's prayer */}
       <section>
-        {daily.isLoading ? (
-          <div className="rounded-3xl bg-white border-2 border-[#F0E4D3] p-8 text-center text-[#7A6A60]">
-            Finding today&apos;s prayer...
-          </div>
-        ) : daily.isError || !prayer ? (
+        {!prayer ? (
           <div className="rounded-3xl bg-white border-2 border-[#F0E4D3] p-8 text-center">
             <p className="font-bold text-[#3A2E2A]">No prayer today yet.</p>
             <p className="text-[#7A6A60] mt-1">
@@ -166,7 +146,7 @@ export default function HomePage() {
             Latest Funny Prayer Videos
           </h2>
           <div className="flex gap-3 overflow-x-auto pb-2">
-            {videoList.map((video: Video) => (
+            {videoList.map((video) => (
               <Link
                 key={video.video_id}
                 href={video.prayer_slug ? `/prayer/${video.prayer_slug}` : '/videos'}
@@ -208,25 +188,61 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* Category chips */}
+      {/* Category links, rendered on the server so crawlers see them */}
       <section className="space-y-4">
-        <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>Pick a mood</h2>
-        {categories.isLoading ? (
-          <p className="text-[#7A6A60]">Loading categories...</p>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            {(categories.data || []).map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/prayers?category=${cat.slug}`}
-                className="rounded-full border-2 border-[#4FA3D9] bg-white px-4 py-2 font-semibold text-[#2C6E9B] hover:bg-[#EAF4FB]"
-              >
-                {cat.emoji} {cat.name} · {cat.prayer_count}
-              </Link>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>Pick a mood</h2>
+          <Link
+            href="/categories"
+            className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+          >
+            See all categories
+          </Link>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/category/${cat.slug}`}
+              className="rounded-full border-2 border-[#4FA3D9] bg-white px-4 py-2 font-semibold text-[#2C6E9B] hover:bg-[#EAF4FB]"
+            >
+              {cat.emoji} {cat.name} · {cat.prayer_count}
+            </Link>
+          ))}
+        </div>
       </section>
+
+      {/* Newest prayers as real links */}
+      {latestPrayers.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+              Fresh from the prayer box
+            </h2>
+            <Link
+              href="/prayers"
+              className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+            >
+              Browse all prayers
+            </Link>
+          </div>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {latestPrayers.map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={`/prayer/${p.slug}`}
+                  className="block h-full rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 hover:border-[#FFD54A]"
+                >
+                  <span className={`${HEADING_FONT} block text-xl font-bold text-[#3A2E2A]`}>
+                    {p.title}
+                  </span>
+                  <span className="mt-1 block text-sm text-[#7A6A60] line-clamp-2">{p.body}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Editorial content — plain text that is part of the HTML the server sends,
           so readers and crawlers that do not run JavaScript still see it. */}

@@ -119,6 +119,15 @@ export function SiteFooter() {
           aria-label="Site information"
           className="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold text-[#2C6E9B]"
         >
+          <Link href="/prayers" className="hover:underline underline-offset-4">
+            Prayers
+          </Link>
+          <Link href="/categories" className="hover:underline underline-offset-4">
+            Categories
+          </Link>
+          <Link href="/faq" className="hover:underline underline-offset-4">
+            FAQ
+          </Link>
           <Link href="/about" className="hover:underline underline-offset-4">
             About
           </Link>

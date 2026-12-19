@@ -25,7 +25,7 @@ export default async function CategoriesPage() {
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Categories</h1>
       <p className="text-[#7A6A60]">Pick a mood and see what is in the collection.</p>
       <div className="grid gap-3 md:grid-cols-2">
-        {rows.map((cat: { slug: string; name: string; emoji: string; prayer_count: number }) => (
+        {(rows as { slug: string; name: string; emoji: string; prayer_count: number }[]).map((cat) => (
           <Link
             key={cat.slug}
             href={`/category/${cat.slug}`}

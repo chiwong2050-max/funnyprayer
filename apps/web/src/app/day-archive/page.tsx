@@ -25,7 +25,7 @@ export default async function DayArchivePage() {
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Daily archive</h1>
       <p className="text-[#7A6A60]">The last 60 days of prayers. Each day has its own page.</p>
       <div className="space-y-2">
-        {rows.map((row: { date: string; slug: string; title: string }) => (
+        {(rows as { date: string; slug: string; title: string }[]).map((row) => (
           <Link
             key={row.date}
             href={`/day/${row.date}`}

@@ -153,3 +153,127 @@ export async function getCategoryBySlug(slug: string) {
   const rows = await sql`SELECT slug, name, emoji FROM categories WHERE slug = ${slug}`;
   return rows[0] ?? null;
 }
+
+export type Category = {
+  slug: string;
+  name: string;
+  emoji: string;
+  prayer_count: number;
+};
+
+/** All categories with the number of published prayers in each. */
+export async function getCategories(): Promise<Category[]> {
+  try {
+    const rows = await sql`
+      SELECT c.slug, c.name, c.emoji, count(p.id)::int AS prayer_count
+      FROM categories c
+      LEFT JOIN prayers p ON p.category = c.slug AND p.status = 'published'
+      GROUP BY c.slug, c.name, c.emoji, c.sort
+      ORDER BY c.sort`;
+    return rows as Category[];
+  } catch (error) {
+    console.error('getCategories failed', error);
+    return [];
+  }
+}
+
+export type PrayerListItem = {
+  id: number;
+  slug: string;
+  title: string;
+  body: string;
+  category: string;
+  author_display: string | null;
+  thanks_count: number;
+  created_at: string;
+};
+
+export type PrayerListResult = {
+  prayers: PrayerListItem[];
+  total: number;
+  page: number;
+  perPage: number;
+  totalPages: number;
+};
+
+type PrayerListOptions = {
+  search?: string;
+  category?: string;
+  sort?: string;
+  page?: number;
+  perPage?: number;
+};
+
+/**
+ * Published prayers, filtered and paged the same way as /api/prayers.
+ * Returns an empty page if the database is unavailable rather than crashing the page.
+ */
+export async function getPublishedPrayers({
+  search = '',
+  category = '',
+  sort = 'newest',
+  page = 1,
+  perPage = 12,
+}: PrayerListOptions = {}): Promise<PrayerListResult> {
+  const safePage = Math.max(1, page);
+  const safePerPage = Math.min(50, Math.max(1, perPage));
+  try {
+    const where: string[] = ["status = 'published'"];
+    const values: (string | number)[] = [];
+
+    if (search) {
+      values.push(`%${search}%`);
+      where.push(`(title ILIKE $${values.length} OR body ILIKE $${values.length})`);
+    }
+    if (category) {
+      values.push(category);
+      where.push(`category = $${values.length}`);
+    }
+
+    const orderBy =
+      sort === 'az'
+        ? 'title ASC'
+        : sort === 'smiles'
+          ? 'thanks_count DESC, created_at DESC'
+          : 'created_at DESC';
+
+    const whereSql = where.join(' AND ');
+    const countRows = await sql(
+      `SELECT count(*)::int AS total FROM prayers WHERE ${whereSql}`,
+      values
+    );
+    const total = countRows[0]?.total ?? 0;
+
+    values.push(safePerPage, (safePage - 1) * safePerPage);
+    const rows = await sql(
+      `SELECT id, slug, title, body, category, author_display, thanks_count, created_at
+       FROM prayers WHERE ${whereSql} ORDER BY ${orderBy} LIMIT $${values.length - 1} OFFSET $${values.length}`,
+      values
+    );
+
+    return {
+      prayers: rows as PrayerListItem[],
+      total,
+      page: safePage,
+      perPage: safePerPage,
+      totalPages: Math.max(1, Math.ceil(total / safePerPage)),
+    };
+  } catch (error) {
+    console.error('getPublishedPrayers failed', error);
+    return { prayers: [], total: 0, page: safePage, perPage: safePerPage, totalPages: 1 };
+  }
+}
+
+/** The newest published prayers, for the homepage. */
+export async function getLatestPrayers(limit = 4): Promise<PrayerListItem[]> {
+  try {
+    const rows = await sql`
+      SELECT id, slug, title, body, category, author_display, thanks_count, created_at
+      FROM prayers WHERE status = 'published'
+      ORDER BY created_at DESC LIMIT ${limit}`;
+    return rows as PrayerListItem[];
+  } catch (error) {
+    console.error('getLatestPrayers failed', error);
+    return [];
+  }
+}
