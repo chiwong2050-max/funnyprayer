@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCategories, getCategoryBySlug, getPublishedPrayers } from '@/lib/prayers';
 import { PrayerSearchAndList } from '@/components/PrayerSearchAndList';
-import { urlFor, pageMetadata } from '@/lib/site';
+import { breadcrumbJsonLd, itemListJsonLd, urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -47,8 +47,30 @@ export default async function CategoryPage({
   ]);
   const otherCategories = categories.filter((cat) => cat.slug !== slug);
 
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Categories', path: '/categories' },
+      { name: category.name, path: `/category/${category.slug}` },
+    ]),
+    ...(initialData.prayers.length > 0
+      ? [
+          itemListJsonLd(
+            initialData.prayers.map((prayer) => ({
+              name: prayer.title,
+              url: urlFor(`/prayer/${prayer.slug}`),
+            }))
+          ),
+        ]
+      : []),
+  ];
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Link href="/categories" className="text-[#2C6E9B] font-semibold underline underline-offset-4">
         All categories
       </Link>

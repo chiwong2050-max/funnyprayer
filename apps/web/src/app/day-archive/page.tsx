@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { sql } from '@/app/api/utils/sql';
 import { todayInTz, prettyDate } from '@/lib/prayers';
-import { urlFor, pageMetadata } from '@/lib/site';
+import { breadcrumbJsonLd, urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -20,8 +20,17 @@ export default async function DayArchivePage() {
     WHERE s.date <= ${today} AND p.status = 'published'
     ORDER BY s.date DESC LIMIT 60`;
 
+  const jsonLd = breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Daily archive', path: '/day-archive' },
+  ]);
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Daily archive</h1>
       <p className="text-[#7A6A60]">The last 60 days of prayers. Each day has its own page.</p>
       <div className="space-y-2">

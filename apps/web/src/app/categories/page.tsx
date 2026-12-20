@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { sql } from '@/app/api/utils/sql';
-import { urlFor, pageMetadata } from '@/lib/site';
+import { breadcrumbJsonLd, itemListJsonLd, urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -20,12 +20,34 @@ export default async function CategoriesPage() {
     GROUP BY c.slug, c.name, c.emoji, c.sort
     ORDER BY c.sort`;
 
+  const categories = rows as { slug: string; name: string; emoji: string; prayer_count: number }[];
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Categories', path: '/categories' },
+    ]),
+    ...(categories.length > 0
+      ? [
+          itemListJsonLd(
+            categories.map((cat) => ({
+              name: `${cat.emoji} ${cat.name}`.trim(),
+              url: urlFor(`/category/${cat.slug}`),
+            }))
+          ),
+        ]
+      : []),
+  ];
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Categories</h1>
       <p className="text-[#7A6A60]">Pick a mood and see what is in the collection.</p>
       <div className="grid gap-3 md:grid-cols-2">
-        {(rows as { slug: string; name: string; emoji: string; prayer_count: number }[]).map((cat) => (
+        {categories.map((cat) => (
           <Link
             key={cat.slug}
             href={`/category/${cat.slug}`}

@@ -12,7 +12,7 @@ import { SmileSaveButtons } from '@/components/PrayerActions';
 import { SaveTodayButton } from '@/components/SaveTodayButton';
 import { RandomPrayerButton } from '@/components/RandomPrayerButton';
 import { VideoEmbed } from '@/components/VideoEmbed';
-import { urlFor, pageMetadata } from '@/lib/site';
+import { breadcrumbJsonLd, urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -32,8 +32,17 @@ export default async function TodayPage() {
   const next = shiftDateString(today, 1);
   const nextVisible = isPubliclyVisible(next);
 
+  const jsonLd = breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: "Today's prayer", path: '/today' },
+  ]);
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <div className="flex justify-between gap-4">
         <Link
           href={`/day/${prev}`}

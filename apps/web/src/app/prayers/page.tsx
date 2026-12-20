@@ -1,5 +1,6 @@
 import { PrayerSearchAndList } from '@/components/PrayerSearchAndList';
 import { getCategories, getPublishedPrayers } from '@/lib/prayers';
+import { breadcrumbJsonLd, itemListJsonLd, urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const dynamic = 'force-dynamic';
@@ -25,8 +26,29 @@ export default async function BrowsePage({
     getCategories(),
   ]);
 
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Prayers', path: '/prayers' },
+    ]),
+    ...(initialData.prayers.length > 0
+      ? [
+          itemListJsonLd(
+            initialData.prayers.map((prayer) => ({
+              name: prayer.title,
+              url: urlFor(`/prayer/${prayer.slug}`),
+            }))
+          ),
+        ]
+      : []),
+  ];
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Browse prayers</h1>
       <PrayerSearchAndList
         initialData={initialData}

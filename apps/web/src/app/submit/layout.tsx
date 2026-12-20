@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { pageMetadata, urlFor } from '@/lib/site';
+import { breadcrumbJsonLd, pageMetadata, urlFor } from '@/lib/site';
 
 export const metadata = pageMetadata({
   title: 'Submit a prayer — FunnyPrayer',
@@ -8,6 +8,19 @@ export const metadata = pageMetadata({
   url: urlFor('/submit'),
 });
 
+const jsonLd = breadcrumbJsonLd([
+  { name: 'Home', path: '/' },
+  { name: 'Submit a prayer', path: '/submit' },
+]);
+
 export default function SubmitLayout({ children }: { children: ReactNode }) {
-  return children;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      {children}
+    </>
+  );
 }

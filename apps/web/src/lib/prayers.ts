@@ -82,6 +82,20 @@ export function firstLine(text: string): string {
   return line.length > 160 ? `${line.slice(0, 157)}...` : line;
 }
 
+/**
+ * A meta description for a prayer: the title plus the body on one line,
+ * trimmed to about 150-155 characters at a word boundary.
+ */
+export function prayerDescription(title: string, body: string): string {
+  const MAX = 155;
+  const text = `${title}: ${(body || '').replace(/\s+/g, ' ').trim()}`.trim();
+  if (text.length <= MAX) return text;
+  const clipped = text.slice(0, MAX - 3);
+  const lastSpace = clipped.lastIndexOf(' ');
+  const base = lastSpace > 0 ? clipped.slice(0, lastSpace) : clipped;
+  return `${base.replace(/[\s,;:.!?-]+$/, '')}...`;
+}
+
 export type DailyPrayer = {
   id: number;
   slug: string;

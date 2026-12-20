@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { getPrayerBySlug, getRelatedPrayers, firstLine } from '@/lib/prayers';
+import { getPrayerBySlug, getRelatedPrayers, firstLine, prayerDescription } from '@/lib/prayers';
 import { urlFor } from '@/lib/site';
 import { SmileSaveButtons } from '@/components/PrayerActions';
 import { ShareCardMaker } from '@/components/ShareCardMaker';
@@ -20,19 +20,25 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!prayer) {
     return { title: 'Prayer — FunnyPrayer' };
   }
+  const description = prayerDescription(prayer.title, prayer.body);
+  const image = urlFor(`/api/og/${prayer.slug}`);
   return {
     title: `${prayer.title} — FunnyPrayer`,
-    description: firstLine(prayer.body),
+    description,
     alternates: { canonical: urlFor(`/prayer/${prayer.slug}`) },
     openGraph: {
       title: prayer.title,
-      description: firstLine(prayer.body),
+      description,
       type: 'article',
       url: urlFor(`/prayer/${prayer.slug}`),
       siteName: 'FunnyPrayer',
-      images: [
-        { url: urlFor(`/api/og/${prayer.slug}`), width: 1200, height: 630, alt: prayer.title },
-      ],
+      images: [{ url: image, width: 1200, height: 630, alt: prayer.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: prayer.title,
+      description,
+      images: [image],
     },
   };
 }

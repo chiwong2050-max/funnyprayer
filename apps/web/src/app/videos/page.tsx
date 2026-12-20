@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { VideoEmbed } from '@/components/VideoEmbed';
-import { urlFor } from '@/lib/site';
+import { DEFAULT_SHARE_IMAGE, urlFor } from '@/lib/site';
 import { prettyDate, firstLine } from '@/lib/prayers';
 import {
   CHANNEL_URL,
@@ -32,6 +32,14 @@ export async function generateMetadata() {
       description: DESCRIPTION,
       type: 'website',
       url: urlFor('/videos'),
+      siteName: 'FunnyPrayer',
+      images: [{ url: DEFAULT_SHARE_IMAGE }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: TITLE,
+      description: DESCRIPTION,
+      images: [DEFAULT_SHARE_IMAGE],
     },
   };
 }
