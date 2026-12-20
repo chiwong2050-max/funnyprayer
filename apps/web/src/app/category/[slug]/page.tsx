@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
   return pageMetadata({
     title: `${category.name} prayers — FunnyPrayer`,
-    description: `Short, funny, kind ${category.name.toLowerCase()} prayers.`,
+    description: `Browse short, funny, kind prayers for ${category.name.toLowerCase()} — a little prayer, a little smile for everyday life. Family-friendly, free to read and share.`,
     url: urlFor(`/category/${category.slug}`),
   });
 }

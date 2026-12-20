@@ -26,6 +26,14 @@ export default async function CategoriesPage() {
       { name: 'Home', path: '/' },
       { name: 'Categories', path: '/categories' },
     ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Categories',
+      description:
+        'Browse prayers by mood: morning laughs, patience, gratitude, family, friends and more.',
+      url: urlFor('/categories'),
+    },
     ...(categories.length > 0
       ? [
           itemListJsonLd(

@@ -33,13 +33,23 @@ export async function generateMetadata() {
       type: 'website',
       url: urlFor('/videos'),
       siteName: 'FunnyPrayer',
-      images: [{ url: DEFAULT_SHARE_IMAGE }],
+      images: [
+        {
+          url: DEFAULT_SHARE_IMAGE,
+          alt: 'Funny Prayer videos: short, funny, kind prayers to watch',
+        },
+      ],
     },
     twitter: {
       card: 'summary_large_image',
       title: TITLE,
       description: DESCRIPTION,
-      images: [DEFAULT_SHARE_IMAGE],
+      images: [
+        {
+          url: DEFAULT_SHARE_IMAGE,
+          alt: 'Funny Prayer videos: short, funny, kind prayers to watch',
+        },
+      ],
     },
   };
 }

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       card: 'summary_large_image',
       title: prayer.title,
       description,
-      images: [image],
+      images: [{ url: image, alt: prayer.title }],
     },
   };
 }

@@ -24,6 +24,10 @@ export const urlFor = (path = '/'): string => {
 /** An existing FunnyPrayer image, used for link previews when a page has no image of its own. */
 export const DEFAULT_SHARE_IMAGE = urlFor('/cards/view/xmas-fp-001-a-prayer-for-the-turkey.webp');
 
+/** Alt text for the default share image, so link previews stay accessible. */
+export const DEFAULT_SHARE_IMAGE_ALT =
+  'FunnyPrayer prayer card: a short, funny, kind prayer with a warm smile';
+
 /** One step in a BreadcrumbList: a visible name and the path it links to. */
 export type Breadcrumb = { name: string; path: string };
 
@@ -61,12 +65,14 @@ export const pageMetadata = ({
   description,
   url,
   image = DEFAULT_SHARE_IMAGE,
+  imageAlt = DEFAULT_SHARE_IMAGE_ALT,
   type = 'website',
 }: {
   title: string;
   description: string;
   url: string;
   image?: string;
+  imageAlt?: string;
   type?: 'website' | 'article';
 }): Metadata => ({
   title,
@@ -78,12 +84,12 @@ export const pageMetadata = ({
     url,
     siteName: 'FunnyPrayer',
     type,
-    images: [{ url: image }],
+    images: [{ url: image, alt: imageAlt }],
   },
   twitter: {
     card: 'summary_large_image',
     title,
     description,
-    images: [image],
+    images: [{ url: image, alt: imageAlt }],
   },
 });

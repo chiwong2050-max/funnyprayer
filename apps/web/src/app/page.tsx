@@ -64,6 +64,14 @@ export default async function HomePage() {
       '@type': 'WebSite',
       name: 'FunnyPrayer',
       url: SITE_URL,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${SITE_URL}/prayers?search={search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
     },
     {
       '@context': 'https://schema.org',
