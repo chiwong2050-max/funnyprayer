@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
 import { getPrayerBySlug, getRelatedPrayers, firstLine, prayerDescription } from '@/lib/prayers';
-import { urlFor } from '@/lib/site';
+import { breadcrumbJsonLd, urlFor } from '@/lib/site';
 import { SmileSaveButtons } from '@/components/PrayerActions';
 import { ShareCardMaker } from '@/components/ShareCardMaker';
 import { SendToFriend } from '@/components/SendToFriend';
@@ -53,17 +52,24 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
   const videoId = isValidVideoId(prayer.youtube_video_id) ? prayer.youtube_video_id : null;
   const sideImage = await pieImageFor(`/prayer/${prayer.slug}`, prayer.title);
 
-  // Article-style JSON-LD with real fields only
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: prayer.title,
-    articleBody: prayer.body,
-    datePublished: prayer.created_at,
-    author: { '@type': 'Organization', name: 'FunnyPrayer' },
-    publisher: { '@type': 'Organization', name: 'FunnyPrayer' },
-    image: urlFor(`/api/og/${prayer.slug}`),
-  };
+  // Breadcrumb and article JSON-LD with real fields only
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'All prayers', path: '/prayers' },
+      { name: prayer.title, path: `/prayer/${prayer.slug}` },
+    ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: prayer.title,
+      articleBody: prayer.body,
+      datePublished: prayer.created_at,
+      author: { '@type': 'Organization', name: 'FunnyPrayer' },
+      publisher: { '@type': 'Organization', name: 'FunnyPrayer' },
+      image: urlFor(`/api/og/${prayer.slug}`),
+    },
+  ];
 
   const videoJsonLd = videoId
     ? {
@@ -90,9 +96,29 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
         />
       )}
 
-      <Link href="/prayers" className="inline-flex items-center gap-2 text-[#2C6E9B] font-semibold">
-        <ArrowLeft className="w-4 h-4" /> All prayers
-      </Link>
+      <nav aria-label="Breadcrumb" className="text-sm font-semibold">
+        <ol className="flex flex-wrap items-center gap-2 text-[#2C6E9B]">
+          <li>
+            <Link href="/" className="hover:underline">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-[#7A6A60]">
+            ›
+          </li>
+          <li>
+            <Link href="/prayers" className="hover:underline">
+              All prayers
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-[#7A6A60]">
+            ›
+          </li>
+          <li aria-current="page" className="max-w-[16rem] truncate text-[#7A6A60] sm:max-w-xs">
+            {prayer.title}
+          </li>
+        </ol>
+      </nav>
 
       <article className="rounded-3xl bg-white border-2 border-[#FFD54A] p-6 md:p-10 space-y-6">
         <span className="inline-block rounded-full bg-[#EAF4FB] text-[#2C6E9B] text-sm font-bold px-3 py-1">
