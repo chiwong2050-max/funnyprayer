@@ -1,4 +1,4 @@
-import { pageMetadata, urlFor } from '@/lib/site';
+import { pageMetadata, urlFor, breadcrumbJsonLd } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const metadata = pageMetadata({
@@ -9,8 +9,17 @@ export const metadata = pageMetadata({
 });
 
 export default function TermsPage() {
+  const jsonLd = breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'Terms', path: '/terms' },
+  ]);
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>Terms of Use</h1>
       <div className="space-y-4 text-[#3A2E2A] leading-relaxed">
         <p>Welcome to FunnyPrayer. By using this app you agree to these simple terms.</p>

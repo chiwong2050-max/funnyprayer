@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -107,6 +108,31 @@ export default function ContactPage() {
           {sending ? 'Sending...' : 'Send message'}
         </Button>
       </div>
+
+      <section className="space-y-3 text-[#3A2E2A]">
+        <h2 className={`${HEADING_FONT} text-2xl font-bold text-[#3A2E2A]`}>What to write about</h2>
+        <p className="text-[#5A4A42]">Anything on your mind is welcome, for example:</p>
+        <ul className="list-disc pl-6 space-y-1 text-[#5A4A42]">
+          <li>A prayer idea you would like to see, or one you wrote yourself.</li>
+          <li>A kind message, or a story about a prayer that helped.</li>
+          <li>A problem with the site, such as a broken page or a prayer that will not load.</li>
+          <li>Privacy questions, or a request to remove something you sent us.</li>
+        </ul>
+        <p className="text-[#5A4A42]">
+          Looking for a quick answer? Check the{' '}
+          <Link href="/faq" className="text-[#2C6E9B] font-semibold underline underline-offset-4">
+            FAQ
+          </Link>
+          . To browse before you write, see the{' '}
+          <Link
+            href="/categories"
+            className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+          >
+            categories
+          </Link>
+          .
+        </p>
+      </section>
     </div>
   );
 }

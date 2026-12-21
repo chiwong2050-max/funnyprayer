@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { pageMetadata, urlFor } from '@/lib/site';
+import { breadcrumbJsonLd, pageMetadata, urlFor } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 export const metadata = pageMetadata({
@@ -10,8 +10,17 @@ export const metadata = pageMetadata({
 });
 
 export default function AboutPage() {
+  const jsonLd = breadcrumbJsonLd([
+    { name: 'Home', path: '/' },
+    { name: 'About', path: '/about' },
+  ]);
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <h1 className={`${HEADING_FONT} text-4xl font-bold text-[#3A2E2A]`}>About FunnyPrayer</h1>
       <div className="space-y-4 text-[#3A2E2A] leading-relaxed">
         <p>
