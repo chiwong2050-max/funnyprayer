@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './global.css';
 import { Providers } from './providers';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: {
     icon: '/favicon.png',
+    apple: '/apple-touch-icon.png',
   },
   ...pageMetadata({
     title: 'FunnyPrayer — A little prayer, a little smile',
@@ -17,6 +18,10 @@ export const metadata: Metadata = {
       'Short, funny, kind prayers to share. A warm, family-friendly prayer app for people who enjoy a smile and a moment of prayer.',
     url: urlFor('/'),
   }),
+};
+
+export const viewport: Viewport = {
+  themeColor: '#FFF9EE',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
