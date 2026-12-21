@@ -8,7 +8,7 @@ import {
   isPubliclyVisible,
   firstLine,
 } from '@/lib/prayers';
-import { urlFor } from '@/lib/site';
+import { breadcrumbJsonLd, urlFor } from '@/lib/site';
 import { SmileSaveButtons } from '@/components/PrayerActions';
 import { SaveTodayButton } from '@/components/SaveTodayButton';
 import { RandomPrayerButton } from '@/components/RandomPrayerButton';
@@ -21,12 +21,15 @@ export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params }: { params: Promise<{ date: string }> }) {
   const { date } = await params;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return { title: 'Daily prayer — FunnyPrayer' };
+  }
   const prayer = await getDailyPrayer(date);
   if (!prayer) {
-    return { title: 'Daily archive — FunnyPrayer' };
+    return { title: `Daily prayer for ${prettyDate(date)} — FunnyPrayer` };
   }
   return {
-    title: `${prayer.title} — FunnyPrayer`,
+    title: `Daily prayer for ${prettyDate(date)}: ${prayer.title} — FunnyPrayer`,
     description: firstLine(prayer.body),
     alternates: { canonical: urlFor(`/day/${date}`) },
     openGraph: {
@@ -58,16 +61,23 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
 
   const sideImage = await pieImageFor(`/day/${date}`, prayer.title);
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: prayer.title,
-    articleBody: prayer.body,
-    datePublished: `${date}T09:00:00Z`,
-    author: { '@type': 'Organization', name: 'FunnyPrayer' },
-    publisher: { '@type': 'Organization', name: 'FunnyPrayer' },
-    image: urlFor(`/api/og/${prayer.slug}`),
-  };
+  const jsonLd = [
+    breadcrumbJsonLd([
+      { name: 'Home', path: '/' },
+      { name: 'Daily archive', path: '/day-archive' },
+      { name: prettyDate(date), path: `/day/${date}` },
+    ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: prayer.title,
+      articleBody: prayer.body,
+      datePublished: `${date}T09:00:00Z`,
+      author: { '@type': 'Organization', name: 'FunnyPrayer' },
+      publisher: { '@type': 'Organization', name: 'FunnyPrayer' },
+      image: urlFor(`/api/og/${prayer.slug}`),
+    },
+  ];
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
@@ -75,6 +85,30 @@ export default async function DayPage({ params }: { params: Promise<{ date: stri
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+
+      <nav aria-label="Breadcrumb" className="text-sm font-semibold">
+        <ol className="flex flex-wrap items-center gap-2 text-[#2C6E9B]">
+          <li>
+            <Link href="/" className="hover:underline">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-[#7A6A60]">
+            ›
+          </li>
+          <li>
+            <Link href="/day-archive" className="hover:underline">
+              Daily archive
+            </Link>
+          </li>
+          <li aria-hidden="true" className="text-[#7A6A60]">
+            ›
+          </li>
+          <li aria-current="page" className="text-[#7A6A60]">
+            {prettyDate(date)}
+          </li>
+        </ol>
+      </nav>
 
       <div className="flex justify-between gap-4">
         <Link

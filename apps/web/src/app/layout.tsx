@@ -29,10 +29,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="bg-[#FFF9EE] text-[#3A2E2A] font-nunito">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#FFD54A] focus:px-4 focus:py-2 focus:font-bold focus:text-[#3A2E2A] focus:shadow-lg"
+        >
+          Skip to content
+        </a>
         <Providers>
           <div className="min-h-screen flex flex-col">
             <SiteHeader />
-            <main className="flex-1">{children}</main>
+            <main id="main" tabIndex={-1} className="flex-1">
+              {children}
+            </main>
             <SiteFooter />
           </div>
         </Providers>
