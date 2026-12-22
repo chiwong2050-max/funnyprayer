@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
     return { title: `Daily prayer for ${prettyDate(date)} — FunnyPrayer` };
   }
   return {
-    title: `Daily prayer for ${prettyDate(date)}: ${prayer.title} — FunnyPrayer`,
+    // Keep the date search phrase and the brand within ~65 characters.
+    title: `Daily prayer for ${prettyDate(date)} — FunnyPrayer`,
     description: firstLine(prayer.body),
     alternates: { canonical: urlFor(`/day/${date}`) },
     openGraph: {

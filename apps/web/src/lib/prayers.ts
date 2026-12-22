@@ -76,6 +76,12 @@ export function prettyDate(date: string): string {
   return `${parts[2]} ${MONTH_NAMES[parts[1] - 1]} ${parts[0]}`;
 }
 
+/** "December 2026" from "2026-12". */
+export function prettyMonth(month: string): string {
+  const parts = month.split('-').map(Number);
+  return `${MONTH_NAMES[parts[1] - 1]} ${parts[0]}`;
+}
+
 /** The first line of a prayer, for descriptions and previews. */
 export function firstLine(text: string): string {
   const line = (text || '').split('\n')[0].trim();
@@ -125,6 +131,40 @@ export async function getDailyPrayer(date: string): Promise<DailyPrayer | null> 
     const prayer = (rows[0] as DailyPrayer | undefined) ?? null;
     return prayer ? { ...prayer, youtube_video_id: null } : null;
   }
+}
+
+export type DailyArchiveDay = { date: string; title: string };
+
+/**
+ * Every public daily page, newest first. Mirrors the /day entries in the
+ * sitemap so the homepage and /day-archive can link all of them.
+ */
+export async function getDailyArchive(limit = 365): Promise<DailyArchiveDay[]> {
+  try {
+    const rows = await sql`
+      SELECT s.date::text AS date, p.title
+      FROM daily_schedule s JOIN prayers p ON p.id = s.prayer_id
+      WHERE s.date <= ${todayInTz()} AND p.status = 'published'
+      ORDER BY s.date DESC LIMIT ${limit}`;
+    return rows as DailyArchiveDay[];
+  } catch (error) {
+    console.error('getDailyArchive failed', error);
+    return [];
+  }
+}
+
+/** Group daily archive rows by yyyy-mm, keeping the newest month first. */
+export function groupDaysByMonth(
+  days: DailyArchiveDay[]
+): { month: string; days: DailyArchiveDay[] }[] {
+  const groups: { month: string; days: DailyArchiveDay[] }[] = [];
+  for (const day of days) {
+    const month = day.date.slice(0, 7);
+    const last = groups[groups.length - 1];
+    if (last && last.month === month) last.days.push(day);
+    else groups.push({ month, days: [day] });
+  }
+  return groups;
 }
 
 export type Prayer = {

@@ -4,8 +4,12 @@ import { Button } from '@/components/ui/button';
 import { SmileSaveButtons, PrayerShareCard } from '@/components/PrayerActions';
 import {
   getCategories,
+  getDailyArchive,
   getDailyPrayer,
   getLatestPrayers,
+  groupDaysByMonth,
+  prettyDate,
+  prettyMonth,
   todayInTz,
   type DailyPrayer,
 } from '@/lib/prayers';
@@ -51,11 +55,13 @@ export default async function HomePage() {
     console.error('Homepage daily prayer failed', error);
     return null;
   });
-  const [categories, latestPrayers, videoList] = await Promise.all([
+  const [categories, latestPrayers, videoList, dailyArchive] = await Promise.all([
     getCategories(),
     getLatestPrayers(4),
     getLatestVideos(8),
+    getDailyArchive(365),
   ]);
+  const dailyArchiveGroups = groupDaysByMonth(dailyArchive);
 
   // The site address comes from APP_URL/SITE_URL (funnyprayer.com in production).
   const jsonLd = [
@@ -167,6 +173,8 @@ export default async function HomePage() {
                   <img
                     src={videoThumb(video)}
                     alt={video.title}
+                    width={480}
+                    height={360}
                     loading="lazy"
                     className="h-full w-full object-cover"
                   />
@@ -249,6 +257,50 @@ export default async function HomePage() {
               </li>
             ))}
           </ul>
+        </section>
+      )}
+
+      {/* Every daily page, grouped by month inside a collapsed list. The links are
+          in the server HTML, so the whole archive is one hop from the homepage. */}
+      {dailyArchiveGroups.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>
+              Daily prayer archive
+            </h2>
+            <Link
+              href="/day-archive"
+              className="text-[#2C6E9B] font-semibold underline underline-offset-4"
+            >
+              Open the archive page
+            </Link>
+          </div>
+          <details className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 md:p-6">
+            <summary className="cursor-pointer font-bold text-[#3A2E2A]">
+              Browse all {dailyArchive.length} daily prayers
+            </summary>
+            <div className="mt-4 space-y-5">
+              {dailyArchiveGroups.map((group) => (
+                <div key={group.month}>
+                  <h3 className="font-bold text-[#2C6E9B]">{prettyMonth(group.month)}</h3>
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                    {group.days.map((day) => (
+                      <li key={day.date}>
+                        <Link
+                          href={`/day/${day.date}`}
+                          aria-label={prettyDate(day.date)}
+                          title={day.title}
+                          className="font-semibold text-[#2C6E9B] hover:underline underline-offset-4"
+                        >
+                          {Number(day.date.slice(8))}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </details>
         </section>
       )}
 

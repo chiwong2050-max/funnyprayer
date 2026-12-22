@@ -156,6 +156,8 @@ export default async function VideosPage({
                         <img
                           src={video.thumbnail_url || thumbnailFallback(video.video_id)}
                           alt={video.title}
+                          width={480}
+                          height={360}
                           loading="lazy"
                           className="h-full w-full object-cover"
                         />

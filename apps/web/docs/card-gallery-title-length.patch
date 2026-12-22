@@ -1,0 +1,20 @@
+--- build_galleries.py
++++ build_galleries.py
+@@ -582,7 +582,7 @@
+         ctx.append(USAGE)
+         s = c['slug']
+         return dict(slug=s, title=c['title'], h1=h1, text=full_text, alt=c['alt'], lang='en', language='English', group='christmas',
+-                seo_title=trunc(seo_title, max(30, 70 - len(cfg['name']) - 3)) + ' | ' + cfg['name'], seo_desc=seo_desc,
++                seo_title=trunc(seo_title, max(30, 65 - len(cfg['name']) - 3)) + ' | ' + cfg['name'], seo_desc=seo_desc,
+                 context=ctx, pills=pills, pill=pill, crumb3=crumb3, alt_key='', keywords='christmas, ' + (m.get('category_name') or '').lower(),
+                 created=created, view='/cards/view/%s.webp' % s, thumb='/cards/thumbs/%s.webp' % s, tw=c.get('tw', 540), th=c.get('th', 540),
+                 w=1080, h=1080, dl_square='/cards/full/%s_square.png' % s, dl_vertical='/cards/full/%s_vertical.png' % s,
+@@ -642,7 +642,7 @@
+     kw = [h.lstrip('#') for h in (m.get('hashtags') or re.findall(r'#(\w+)', m.get('caption') or ''))]
+     s = c['slug']
+     return dict(slug=s, title=c['title'], h1=h1, text=full_text, alt=c['alt'], lang=lang, language=language, group=c['kind'],
+-                seo_title=trunc(seo_title, max(30, 70 - len(cfg['name']) - 3)) + ' | ' + cfg['name'], seo_desc=seo_desc,
++                seo_title=trunc(seo_title, max(30, 65 - len(cfg['name']) - 3)) + ' | ' + cfg['name'], seo_desc=seo_desc,
+                 context=ctx, pills=pills, pill=pill, crumb3=crumb3, alt_key=alt_key, keywords=', '.join(kw),
+                 created=created, view='/cards/view/%s.webp' % s, thumb='/cards/thumbs/%s.webp' % s, tw=c.get('tw', 540), th=c.get('th', 540),
+                 w=1080, h=1080, dl_square='/cards/full/%s_square.png' % s, dl_vertical='/cards/full/%s_vertical.png' % s,
