@@ -1,0 +1,13 @@
+--- build_galleries.py
++++ build_galleries.py
+@@ -61,8 +61,8 @@
+     'wired': True, 'name': 'FunnyPrayer', 'accent': '#e8913a', 'home': 'https://funnyprayer.com/',
+     'sources': [('funny-prayers', 'media', FP)],
+     'kinds': {'funny-prayers': ('Funny Prayers', 'Funny prayer memes')},
+-    'title': 'Funny Prayer Memes - Free Shareable Funny Prayer Images | FunnyPrayer',
+-    'desc': 'Free funny prayer memes from FunnyPrayer. Tap to preview, download as a square post or a vertical story, and share a smile with friends and family.',
++    'title': 'Funny Prayers - Free Funny Prayer Memes & Cards to Share',
++    'desc': 'Funny prayers to share: free funny prayer memes from FunnyPrayer. Tap to preview, download as a square post or a vertical story, and share a smile.',
+     'h1': 'Funny Prayer Memes',
+     'intro': 'Fresh, free, shareable funny prayer memes from FunnyPrayer. Download a square post or a vertical story image, or copy a link to send to a friend.'},
+   'pocketfaith.app': {
