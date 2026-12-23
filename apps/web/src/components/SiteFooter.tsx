@@ -175,6 +175,33 @@ export function SiteFooter() {
             — free nonstop radio stations
           </span>
         </nav>
+        {/* A small, quiet card pointing to sibling free tools. Not an ad. */}
+        <aside
+          aria-label="More helpful tools"
+          className="print:hidden rounded-2xl bg-white border-2 border-[#F0E4D3] p-4"
+        >
+          <h2 className="text-sm font-bold text-[#3A2E2A]">More helpful tools</h2>
+          <ul className="mt-2 space-y-2 text-sm text-[#7A6A60]">
+            <li>
+              <a
+                href="https://just10minutes.app/"
+                className="font-semibold text-[#2C6E9B] hover:underline underline-offset-4"
+              >
+                Just 10 Minutes
+              </a>{' '}
+              — take a free 10-minute motivation and focus break.
+            </li>
+            <li>
+              <a
+                href="https://mentalhealthmusic.app/"
+                className="font-semibold text-[#2C6E9B] hover:underline underline-offset-4"
+              >
+                Mental Health Music
+              </a>{' '}
+              — listen to calm songs picked for how you feel.
+            </li>
+          </ul>
+        </aside>
         <p className="text-sm text-[#7A6A60]">
           FunnyPrayer — a little prayer, a little smile. Made with kindness, for everyone.
         </p>
