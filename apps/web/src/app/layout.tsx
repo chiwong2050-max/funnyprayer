@@ -5,6 +5,7 @@ import { Providers } from './providers';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SITE_URL, urlFor, pageMetadata } from '@/lib/site';
+import { getSisterApps } from '@/lib/network-feed';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -24,7 +25,10 @@ export const viewport: Viewport = {
   themeColor: '#FFF9EE',
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Same-topic sister apps from the daily funnel feed, resolved on the server
+  // (cached in memory) so the footer renders plain links with no client fetch.
+  const sisterApps = await getSisterApps();
   return (
     <html lang="en">
       <head>
@@ -46,7 +50,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <main id="main" tabIndex={-1} className="flex-1">
               {children}
             </main>
-            <SiteFooter />
+            <SiteFooter sisterApps={sisterApps} />
           </div>
         </Providers>
       </body>

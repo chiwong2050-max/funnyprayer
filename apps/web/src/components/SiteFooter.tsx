@@ -6,9 +6,11 @@ import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import type { SisterApp } from '@/lib/network-feed';
 
-/** Footer with the "Report a problem / Suggest an idea" form, on every page. */
-export function SiteFooter() {
+/** Footer with the "Report a problem / Suggest an idea" form, on every page.
+ *  The sister-app strip is filled in by the root layout from the daily feed. */
+export function SiteFooter({ sisterApps = [] }: { sisterApps?: SisterApp[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [type, setType] = useState<'problem' | 'idea'>('problem');
@@ -141,67 +143,26 @@ export function SiteFooter() {
             Terms
           </Link>
         </nav>
-        {/* A quiet courtesy cross-link line, not an ad. */}
-        <nav
-          aria-label="Related free apps"
-          className="print:hidden flex flex-wrap items-baseline gap-x-3 gap-y-1 text-xs text-[#7A6A60]"
-        >
-          <span className="font-semibold">Related free apps:</span>
-          <span>
-            <a
-              href="https://ourfaith.app/"
-              className="font-semibold hover:underline underline-offset-4"
-            >
-              Our Faith
-            </a>{' '}
-            — community to pray, worship and find church
-          </span>
-          <span>
-            <a
-              href="https://pocketfaith.app/"
-              className="font-semibold hover:underline underline-offset-4"
-            >
-              PocketFaith
-            </a>{' '}
-            — free Christian worship songs by mood
-          </span>
-          <span>
-            <a
-              href="https://radios.place/"
-              className="font-semibold hover:underline underline-offset-4"
-            >
-              Radios.place
-            </a>{' '}
-            — free nonstop radio stations
-          </span>
-        </nav>
-        {/* A small, quiet card pointing to sibling free tools. Not an ad. */}
-        <aside
-          aria-label="More helpful tools"
-          className="print:hidden rounded-2xl bg-white border-2 border-[#F0E4D3] p-4"
-        >
-          <h2 className="text-sm font-bold text-[#3A2E2A]">More helpful tools</h2>
-          <ul className="mt-2 space-y-2 text-sm text-[#7A6A60]">
-            <li>
-              <a
-                href="https://just10minutes.app/"
-                className="font-semibold text-[#2C6E9B] hover:underline underline-offset-4"
-              >
-                Just 10 Minutes
-              </a>{' '}
-              — take a free 10-minute motivation and focus break.
-            </li>
-            <li>
-              <a
-                href="https://mentalhealthmusic.app/"
-                className="font-semibold text-[#2C6E9B] hover:underline underline-offset-4"
-              >
-                Mental Health Music
-              </a>{' '}
-              — listen to calm songs picked for how you feel.
-            </li>
-          </ul>
-        </aside>
+        {/* One quiet strip of same-topic sister apps, read from the daily
+            funnel feed by the root layout. Not an ad; nothing loads here. */}
+        {sisterApps.length > 0 && (
+          <nav
+            aria-label="More helpful apps from us"
+            className="print:hidden rounded-2xl bg-white border-2 border-[#F0E4D3] p-4"
+          >
+            <h2 className="text-sm font-bold text-[#3A2E2A]">More helpful apps from us</h2>
+            <ul className="mt-1 text-sm text-[#7A6A60]">
+              {sisterApps.map((app) => (
+                <li key={app.host} className="border-t border-[#F0E4D3] first:border-t-0">
+                  <a href={app.url} className="block py-2 hover:underline underline-offset-4">
+                    <span className="font-semibold text-[#2C6E9B]">{app.name}</span>
+                    {app.blurb ? <span> — {app.blurb}</span> : null}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <p className="text-sm text-[#7A6A60]">
           FunnyPrayer — a little prayer, a little smile. Made with kindness, for everyone.
         </p>
