@@ -204,6 +204,7 @@ export default async function HomePage() {
                     width={480}
                     height={360}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover"
                   />
                 </span>
