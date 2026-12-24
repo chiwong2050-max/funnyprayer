@@ -7,7 +7,16 @@ import { Menu, X, HeartHandshake } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { HEADING_FONT } from '@/lib/theme';
 
-const LINKS = [
+/** Top‑bar primary links — at most 4‑5, shown always in the header. */
+const TOP_BAR_LINKS = [
+  { href: '/today', label: "Today's prayer" },
+  { href: '/submit', label: 'Submit a prayer' },
+  { href: '/videos', label: 'Videos' },
+  { href: '/categories', label: 'Categories' },
+];
+
+/** All navigation links — used by the mobile / dropdown menu. */
+const ALL_LINKS = [
   { href: '/today', label: "Today's prayer" },
   { href: '/prayers', label: 'Browse prayers' },
   { href: '/videos', label: 'Videos' },
@@ -36,6 +45,20 @@ export function SiteHeader() {
           <HeartHandshake className="w-7 h-7 text-[#F4795B]" />
           <span className={`${HEADING_FONT} text-3xl font-bold text-[#3A2E2A]`}>FunnyPrayer</span>
         </Link>
+
+        {/* Top‑bar: always‑visible primary links (4‑5 items per the 3‑zone standard). */}
+        <div className="hidden sm:flex items-center gap-4">
+          {TOP_BAR_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`font-semibold ${pathname === link.href ? 'bg-[#FFD54A] text-[#3A2E2A]' : 'text-[#2C6E9B] hover:bg-[#FFF6DC]'}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
         <Button
           onClick={() => setOpen(!open)}
           variant="outline"
@@ -50,7 +73,7 @@ export function SiteHeader() {
       {open && (
         <nav className="border-t-2 border-[#F0E4D3] bg-[#FFF9EE]">
           <div className="max-w-5xl mx-auto px-4 py-3 flex flex-col gap-1">
-            {LINKS.map((link) => {
+            {ALL_LINKS.map((link) => {
               const active = pathname === link.href;
               return (
                 <Link

@@ -127,6 +127,12 @@ export function SiteFooter({ sisterApps = [] }: { sisterApps?: SisterApp[] }) {
           <Link href="/categories" className="hover:underline underline-offset-4">
             Categories
           </Link>
+          <Link href="/submit" className="hover:underline underline-offset-4">
+            Submit
+          </Link>
+          <Link href="/search" className="hover:underline underline-offset-4">
+            Search
+          </Link>
           <Link href="/faq" className="hover:underline underline-offset-4">
             FAQ
           </Link>
