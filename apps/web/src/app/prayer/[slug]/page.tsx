@@ -121,7 +121,7 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
       </nav>
 
       <article className="rounded-3xl bg-white border-2 border-[#FFD54A] p-6 md:p-10 space-y-6">
-        <span className="inline-block rounded-full bg-[#EAF4FB] text-[#2C6E9B] text-sm font-bold px-3 py-1">
+        <span className="inline-block rounded-full bg-[#EAF4FB] text-[#2C6E9B] text-base font-bold min-h-[44px] min-w-[44px] px-3 py-1">
           {prayer.category}
         </span>
         <h1 className={`${HEADING_FONT} text-4xl md:text-5xl font-bold text-[#3A2E2A]`}>
@@ -153,7 +153,7 @@ export default async function PrayerPage({ params }: { params: Promise<{ slug: s
               <Link
                 key={rel.slug}
                 href={`/prayer/${rel.slug}`}
-                className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 font-semibold text-[#3A2E2A] hover:border-[#FFD54A]"
+                className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 font-semibold text-[#3A2E2A] min-h-[44px] hover:border-[#FFD54A]"
               >
                 {rel.title}
               </Link>

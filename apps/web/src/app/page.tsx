@@ -115,25 +115,25 @@ export default async function HomePage() {
         <Link href="/search">
           <div className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-6 hover:border-[#FFD54A] transition-colors">
             <h3 className="${HEADING_FONT} text-xl font-bold text-[#3A2E2A]">Search</h3>
-            <p className="text-sm text-[#7A6A60] mt-1">Find prayers by word or feeling</p>
+            <p className="text-base text-[#7A6A60] mt-1">Find prayers by word or feeling</p>
           </div>
         </Link>
         <Link href="/submit">
           <div className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-6 hover:border-[#FFD54A] transition-colors">
             <h3 className="${HEADING_FONT} text-xl font-bold text-[#3A2E2A]">Submit</h3>
-            <p className="text-sm text-[#7A6A60] mt-1">Share your own prayer</p>
+            <p className="text-base text-[#7A6A60] mt-1">Share your own prayer</p>
           </div>
         </Link>
         <Link href="/categories">
           <div className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-6 hover:border-[#FFD54A] transition-colors">
             <h3 className="${HEADING_FONT} text-xl font-bold text-[#3A2E2A]">Moods</h3>
-            <p className="text-sm text-[#7A6A60] mt-1">Browse by how you feel</p>
+            <p className="text-base text-[#7A6A60] mt-1">Browse by how you feel</p>
           </div>
         </Link>
         <Link href="/videos">
           <div className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-6 hover:border-[#FFD54A] transition-colors">
             <h3 className="${HEADING_FONT} text-xl font-bold text-[#3A2E2A]">Videos</h3>
-            <p className="text-sm text-[#7A6A60] mt-1">Watch funny prayer videos</p>
+            <p className="text-base text-[#7A6A60] mt-1">Watch funny prayer videos</p>
           </div>
         </Link>
       </section>

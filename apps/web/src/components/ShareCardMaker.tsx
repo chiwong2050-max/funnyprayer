@@ -437,11 +437,7 @@ export function ShareCardMaker({
       {cardUrl && (
         <div className="rounded-2xl border-2 border-[#F0E4D3] p-2 bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={cardUrl}
-            alt={`Share card for ${title}`}
-            className="w-full max-w-xs rounded-xl"
-          />
+          <img src={cardUrl} alt={`Share card for ${title}`} className="w-full max-w-xs rounded-xl" loading="lazy" width="600" height="315" />
         </div>
       )}
     </div>

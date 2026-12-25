@@ -191,7 +191,7 @@ export function PrayerSearchAndList({
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => updateParams({ category: '' })}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold border-2 ${!category ? 'bg-[#FFD54A] border-[#FFD54A] text-[#3A2E2A]' : 'bg-white border-[#F0E4D3] text-[#7A6A60]'}`}
+            className={`rounded-full px-4 py-2 text-base font-semibold min-h-[44px] min-w-[44px] border-2 ${!category ? 'bg-[#FFD54A] border-[#FFD54A] text-[#3A2E2A]' : 'bg-white border-[#F0E4D3] text-[#7A6A60]'}`}
           >
             All
           </button>
@@ -199,7 +199,7 @@ export function PrayerSearchAndList({
             <button
               key={cat.slug}
               onClick={() => updateParams({ category: cat.slug })}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold border-2 ${category === cat.slug ? 'bg-[#FFD54A] border-[#FFD54A] text-[#3A2E2A]' : 'bg-white border-[#F0E4D3] text-[#7A6A60]'}`}
+              className={`rounded-full px-4 py-2 text-base font-semibold min-h-[44px] min-w-[44px] border-2 ${category === cat.slug ? 'bg-[#FFD54A] border-[#FFD54A] text-[#3A2E2A]' : 'bg-white border-[#F0E4D3] text-[#7A6A60]'}`}
             >
               {cat.emoji} {cat.name}
             </button>
@@ -209,12 +209,12 @@ export function PrayerSearchAndList({
 
       {/* Sort */}
       <div className="flex gap-2 items-center">
-        <span className="text-sm text-[#7A6A60] font-semibold">Sort:</span>
+        <span className="text-base text-[#7A6A60] font-semibold">Sort:</span>
         {SORTS.map((s) => (
           <button
             key={s.value}
             onClick={() => updateParams({ sort: s.value })}
-            className={`text-sm font-semibold rounded-full px-3 py-1 ${sort === s.value ? 'bg-[#4FA3D9] text-white' : 'text-[#2C6E9B] hover:bg-[#EAF4FB]'}`}
+            className={`text-base font-semibold rounded-full px-4 py-2 min-h-[44px] min-w-[44px] ${sort === s.value ? 'bg-[#4FA3D9] text-white' : 'text-[#2C6E9B] hover:bg-[#EAF4FB]'}`}
           >
             {s.label}
           </button>
@@ -238,7 +238,7 @@ export function PrayerSearchAndList({
                   setSearchInput(word);
                   updateParams({ search: word });
                 }}
-                className="rounded-full border-2 border-[#4FA3D9] bg-white px-4 py-1.5 text-sm font-semibold text-[#2C6E9B] hover:bg-[#EAF4FB]"
+                className="rounded-full border-2 border-[#4FA3D9] bg-white px-4 py-2 text-base font-semibold min-h-[44px] min-w-[44px] text-[#2C6E9B] hover:bg-[#EAF4FB]"
               >
                 {word}
               </button>

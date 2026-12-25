@@ -37,7 +37,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
         />
       </head>
-      <body className="bg-[#FFF9EE] text-[#3A2E2A] font-nunito">
+      <body className="bg-[#FFF9EE] text-[#3A2E2A] font-nunito" data-growth="growth-theme-5">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#FFD54A] focus:px-4 focus:py-2 focus:font-bold focus:text-[#3A2E2A] focus:shadow-lg"

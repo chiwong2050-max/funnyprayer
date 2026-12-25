@@ -157,7 +157,7 @@ export default async function CategoryPage({
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
-              className="rounded-full border-2 border-[#F0E4D3] bg-white px-3 py-1.5 text-sm font-semibold text-[#2C6E9B] hover:border-[#FFD54A]"
+              className="rounded-full border-2 border-[#F0E4D3] bg-white px-4 py-2 text-base font-semibold text-[#2C6E9B] hover:border-[#FFD54A] min-h-[44px] min-w-[44px]"
             >
               {cat.emoji} {cat.name}
             </Link>

@@ -59,12 +59,12 @@ export default async function CategoriesPage() {
           <Link
             key={cat.slug}
             href={`/category/${cat.slug}`}
-            className="flex justify-between items-center rounded-2xl bg-white border-2 border-[#F0E4D3] p-4 hover:border-[#FFD54A]"
+            className="rounded-2xl bg-white border-2 border-[#F0E4D3] p-6 hover:border-[#FFD54A] transition-colors min-h-[44px]"
           >
             <span className="font-bold text-[#3A2E2A]">
               {cat.emoji} {cat.name}
             </span>
-            <span className="text-sm text-[#7A6A60] font-semibold">
+            <span className="text-base text-[#7A6A60] font-semibold">
               {cat.prayer_count} prayer{cat.prayer_count === 1 ? '' : 's'}
             </span>
           </Link>
