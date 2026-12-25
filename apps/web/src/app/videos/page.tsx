@@ -10,7 +10,7 @@ import {
   embedUrlBare,
   getLatestVideos,
   thumbnailFallback,
-  watchUrl,
+  videoPath,
 } from '@/lib/videos';
 import { HEADING_FONT } from '@/lib/theme';
 
@@ -20,7 +20,7 @@ const PER_PAGE = 12;
 
 const TITLE = 'Funny Prayer Videos — FunnyPrayer';
 const DESCRIPTION =
-  'Short, funny, kind prayer videos — a new one every night. Watch here or on YouTube.';
+  'Short, funny, kind prayer videos — a new one every night, playing right here on FunnyPrayer.';
 
 export async function generateMetadata() {
   return {
@@ -85,7 +85,7 @@ export default async function VideosPage({
               thumbnailUrl: video.thumbnail_url || thumbnailFallback(video.video_id),
               uploadDate: video.published_at,
               embedUrl: embedUrlBare(video.video_id),
-              url: video.prayer_slug ? urlFor(`/prayer/${video.prayer_slug}`) : watchUrl(video.video_id),
+              url: urlFor(videoPath(video)),
             },
           })),
         }
@@ -105,7 +105,7 @@ export default async function VideosPage({
           Funny Prayer Videos
         </h1>
         <p className="text-lg text-[#7A6A60] max-w-xl mx-auto">
-          A new short, funny prayer video every night — watch it here or on YouTube.
+          A new short, funny prayer video every night — playing right here on FunnyPrayer.
         </p>
         <Link href={CHANNEL_URL} target="_blank" rel="noopener noreferrer">
           <Button className="rounded-full bg-[#F4795B] hover:bg-[#D95A3C] text-white font-bold px-6">
@@ -136,41 +136,25 @@ export default async function VideosPage({
       ) : (
         <>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {videos.map((video, index) => {
-              const showPlayer = page === 1 && index < 3;
+            {videos.map((video) => {
+              const href = videoPath(video);
               return (
                 <div key={video.video_id} className="space-y-2">
-                  {showPlayer ? (
-                    <VideoEmbed videoId={video.video_id} title={video.title} compact />
-                  ) : (
-                    <Link
-                      href={watchUrl(video.video_id)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block mx-auto w-full max-w-[340px]"
-                    >
-                      <span
-                        className="relative block w-full overflow-hidden rounded-2xl border-2 border-[#F0E4D3] hover:border-[#FFD54A] bg-black"
-                        style={{ aspectRatio: '9 / 16' }}
-                      >
-                        <img
-                          src={video.thumbnail_url || thumbnailFallback(video.video_id)}
-                          alt={video.title}
-                          width={480}
-                          height={360}
-                          loading="lazy"
-                          className="h-full w-full object-cover"
-                        />
-                        <span className="absolute inset-0 flex items-center justify-center">
-                          <span className="rounded-full bg-black/60 p-3">
-                            <Play className="w-8 h-8 text-white" />
-                          </span>
-                        </span>
-                      </span>
-                    </Link>
-                  )}
+                  <VideoEmbed
+                    videoId={video.video_id}
+                    title={video.title}
+                    thumbnailUrl={video.thumbnail_url || thumbnailFallback(video.video_id)}
+                    compact
+                  />
                   <div className="text-center space-y-1">
-                    <p className="font-bold text-[#3A2E2A]">{video.title}</p>
+                    <h2 className="font-bold text-[#3A2E2A]">
+                      <Link
+                        href={href}
+                        className="hover:text-[#2C6E9B] hover:underline underline-offset-4"
+                      >
+                        {video.title}
+                      </Link>
+                    </h2>
                     {publishedDate(video.published_at) && (
                       <p className="text-sm text-[#7A6A60]">
                         {publishedDate(video.published_at)}
@@ -187,14 +171,12 @@ export default async function VideosPage({
                       </p>
                     )}
                     <p>
-                      <a
-                        href={watchUrl(video.video_id)}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Link
+                        href={href}
                         className="text-[#2C6E9B] font-semibold underline underline-offset-4"
                       >
-                        Watch on YouTube
-                      </a>
+                        Video page
+                      </Link>
                     </p>
                   </div>
                 </div>

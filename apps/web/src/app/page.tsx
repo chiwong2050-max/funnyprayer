@@ -13,15 +13,12 @@ import {
   todayInTz,
   type DailyPrayer,
 } from '@/lib/prayers';
-import { CHANNEL_URL, getLatestVideos, type Video } from '@/lib/videos';
+import { CHANNEL_URL, getLatestVideos, videoPath, videoThumbnail } from '@/lib/videos';
 import { SITE_URL } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
 
 // The homepage reads the database on every request, so a build never needs one.
 export const dynamic = 'force-dynamic';
-
-const videoThumb = (video: Video): string =>
-  video.thumbnail_url || `https://i.ytimg.com/vi/${video.video_id}/hqdefault.jpg`;
 
 const HOME_FAQS = [
   {
@@ -191,7 +188,7 @@ export default async function HomePage() {
             {videoList.map((video) => (
               <Link
                 key={video.video_id}
-                href={video.prayer_slug ? `/prayer/${video.prayer_slug}` : '/videos'}
+                href={videoPath(video)}
                 className="block w-[150px] shrink-0 space-y-1"
               >
                 <span
@@ -199,7 +196,7 @@ export default async function HomePage() {
                   style={{ aspectRatio: '9 / 16' }}
                 >
                   <img
-                    src={videoThumb(video)}
+                    src={videoThumbnail(video)}
                     alt={video.title}
                     width={480}
                     height={360}

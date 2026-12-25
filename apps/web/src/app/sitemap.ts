@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { sql } from '@/app/api/utils/sql';
 import { todayInTz } from '@/lib/prayers';
 import { urlFor } from '@/lib/site';
-import { countVideos, getLatestVideos } from '@/lib/videos';
+import { countVideos, getLatestVideos, videoPath } from '@/lib/videos';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +17,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Only list /videos once at least one video exists, to avoid a thin page.
   const videoCount = await countVideos();
-  const latestVideo = videoCount >= 1 ? (await getLatestVideos(1))[0] : undefined;
+  const latestVideos = videoCount >= 1 ? await getLatestVideos(500) : [];
+  const latestVideo = latestVideos[0];
 
   return [
     { url: urlFor('/'), priority: 1 },
@@ -28,6 +29,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(videoCount >= 1
       ? [{ url: urlFor('/videos'), priority: 0.8, lastModified: latestVideo?.published_at }]
       : []),
+    ...latestVideos.map((video) => ({
+      url: urlFor(videoPath(video)),
+      lastModified: video.published_at || undefined,
+      priority: 0.7,
+    })),
     { url: urlFor('/submit'), priority: 0.6 },
     { url: urlFor('/about'), priority: 0.4 },
     { url: urlFor('/faq'), priority: 0.4 },
