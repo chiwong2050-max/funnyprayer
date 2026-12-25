@@ -14,6 +14,7 @@ import { RandomPrayerButton } from '@/components/RandomPrayerButton';
 import { VideoEmbed } from '@/components/VideoEmbed';
 import { breadcrumbJsonLd, urlFor, pageMetadata } from '@/lib/site';
 import { HEADING_FONT } from '@/lib/theme';
+import { StreakCounter } from '@/components/StreakCounter';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,6 +78,7 @@ export default async function TodayPage() {
           thanksCount={prayer.thanks_count}
         />
         <SaveTodayButton prayerId={prayer.id} />
+        <StreakCounter />
       </article>
 
       <div className="flex flex-wrap gap-3 items-center">

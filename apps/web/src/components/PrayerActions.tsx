@@ -166,7 +166,7 @@ export function SmileSaveButtons({ prayerId, slug, thanksCount }: SmileSaveProps
     setCount((c) => c + 1);
     try {
       const res = await fetch(`/api/prayers/${slug}/smile`, { method: 'POST' });
-      if (!res.ok) throw new Error(`Smile request failed: ${res.status}`);
+      if (!res.ok) throw Error(`Smile request failed: ${res.status}`);
       const data = await res.json();
       setCount(data.thanks_count);
     } catch (error) {
@@ -185,6 +185,7 @@ export function SmileSaveButtons({ prayerId, slug, thanksCount }: SmileSaveProps
         onClick={smile}
         disabled={tapped}
         className="rounded-full bg-[#FFD54A] hover:bg-[#E6A817] text-[#3A2E2A] font-bold"
+        aria-label={tapped ? 'You already smiled' : 'Made me smile'}
       >
         <Heart className={`w-4 h-4 mr-2 ${tapped ? 'fill-current' : ''}`} />
         {tapped ? 'You smiled' : 'Made me smile'} · {count}
@@ -193,6 +194,9 @@ export function SmileSaveButtons({ prayerId, slug, thanksCount }: SmileSaveProps
         onClick={() => toggleSave(prayerId)}
         variant="outline"
         className="rounded-full border-2 border-[#F4795B] text-[#D95A3C] hover:bg-[#FDEEE9]"
+        data-growth="growth-theme-2"
+        aria-pressed={saved}
+        aria-label={saved ? 'Saved on this device' : 'Save'}
       >
         {saved ? <BookmarkCheck className="w-4 h-4 mr-2" /> : <Bookmark className="w-4 h-4 mr-2" />}
         {saved ? 'Saved' : 'Save'}

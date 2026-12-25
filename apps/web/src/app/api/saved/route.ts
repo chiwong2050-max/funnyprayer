@@ -2,12 +2,13 @@ import sql from '@/app/api/utils/sql';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/saved?deviceId=... — prayers saved on this device
+// GET /api/saved?deviceId=... — prayers saved on this device (deviceId optional for localStorage fallback)
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const deviceId = (searchParams.get('deviceId') || '').trim();
     if (!deviceId) {
+      // No deviceId — return empty; localStorage is the primary store now
       return Response.json({ prayers: [] });
     }
     const rows = await sql(
