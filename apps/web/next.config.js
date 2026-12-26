@@ -20,14 +20,9 @@ const nextConfig = {
     'kysely',
   ],
   // Resolve leftover `@auth/create` imports to local shims (see src/lib/auth-create-compat).
-  turbopack: {
-    resolveAlias: {
-      '@auth/create/react': './src/lib/auth-create-compat/react.tsx',
-      '@auth/create': './src/lib/auth-create-compat/index.ts',
-    },
-  },
-  webpack: (config) => {
-    config.resolve = config.resolve ?? {};
+  turbopack: {},
+  // Use webpack config for broader compatibility
+  webpack(config) {
     config.resolve.alias = {
       ...config.resolve.alias,
       '@auth/create/react': path.join(__dirname, 'src/lib/auth-create-compat/react.tsx'),

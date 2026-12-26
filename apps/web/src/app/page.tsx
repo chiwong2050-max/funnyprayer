@@ -136,6 +136,12 @@ export default async function HomePage() {
             <p className="text-base text-[#7A6A60] mt-1">Watch funny prayer videos</p>
           </div>
         </Link>
+        <Link href="/journal">
+          <div className="rounded-2xl bg-white border-2 border-[#FFD54A] p-6 hover:border-[#FFD54A] transition-colors">
+            <h3 className="${HEADING_FONT} text-xl font-bold text-[#3A2E2A]">📔 My Prayer Journal</h3>
+            <p className="text-base text-[#7A6A60] mt-1">Write reflections & gratitude</p>
+          </div>
+        </Link>
       </section>
 
       {/* Today's prayer */}

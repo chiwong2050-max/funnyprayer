@@ -1,4 +1,12 @@
-@import 'tailwindcss';
+/*!
+  * Tailwind CSS v3.4.12
+  * Copyright © 2024 Tailwind Labs, Inc.
+  * Free for use under the MIT License.
+  * https://tailwindcss.com
+  */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 @custom-variant dark (&:is(.dark *));
 
